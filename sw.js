@@ -4,8 +4,8 @@ const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 const EXTERNAL_ASSETS = [
@@ -20,7 +20,6 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
       await cache.addAll(APP_SHELL);
-      // Best-effort cache of CDN scripts so PDF parsing & UI work fully offline after first load
       await Promise.allSettled(
         EXTERNAL_ASSETS.map((url) =>
           fetch(url, { mode: 'cors' })
@@ -44,7 +43,6 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
-  // Navigation requests: serve cached index.html offline
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
@@ -58,7 +56,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // All other GET requests (local + CDN): cache-first with background refresh
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
