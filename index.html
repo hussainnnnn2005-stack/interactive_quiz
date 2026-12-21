@@ -3,7 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Interactive Quiz Interface — PDF to Mock Test Tool</title>
+  <title>Interactive Quiz Interface — Multi-Board PDF to Mock Test Tool</title>
+  <meta name="description" content="Turn any ICAI, NEET, JEE, CBSE, ISC, CUET, UPSC, SSC, or Banking MCQ PDF into a timed mock test with automatic answer key detection, separate key upload, rollover timer, and printable scorecard. 100% browser-based." />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Quiz Interface" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Interactive Quiz Interface — PDF to Mock Test Tool" />
+  <meta property="og:description" content="Upload any exam PDF and optional separate answer key to launch a timed mock test with negative marking and answer review. Created by Altamash Hussain." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Interactive Quiz Interface — PDF to Mock Test Tool" />
+  <meta name="twitter:description" content="All-board PDF-to-mock-test tool for ICAI, NEET, JEE, CBSE, ISC, CUET, UPSC, SSC, Banking &amp; more. 100% client-side." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -54,7 +69,7 @@
   </style>
 </head>
 <body class="antialiased selection:bg-indigo-500 selection:text-white">
-  <div id="app" class="max-w-4xl mx-auto px-4 py-6 sm:py-8 min-h-screen flex flex-col justify-between">
+  <div id="app" class="max-w-5xl mx-auto px-4 py-6 sm:py-8 min-h-screen flex flex-col justify-between">
     <!-- Top Header -->
     <header class="flex items-center justify-between gap-3 mb-6">
       <div class="flex items-center gap-3">
@@ -63,11 +78,16 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">Interactive Quiz Interface</h1>
-          <p class="text-xs text-slate-400">Created by Altamash Hussain • PDF-to-Mock-Test Tool</p>
+          <p class="text-xs text-slate-400">Created by Altamash Hussain • All-Board PDF-to-Mock-Test Tool</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
+        <button id="installAppBtn" type="button" title="Install Offline App (Windows, Android, iOS)"
+          class="hidden px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition flex items-center gap-1.5 shadow">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Install App</span>
+        </button>
         <button id="howToUseBtn" type="button" title="How to Use & Privacy"
           class="px-3 py-2 rounded-xl glass-card hover:bg-slate-700/60 text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
           <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
@@ -92,11 +112,10 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-700/60">
           <div>
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 mb-2.5">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-              100% Browser-Based • No Server Upload
+              ICAI • NEET • JEE • CBSE • ISC • CUET • UPSC • SSC • All Boards
             </span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Turn Any MCQ PDF into a Mock Test</h2>
-            <p class="text-sm text-slate-300 mt-1">Upload an <strong>MCQ-based</strong> or <strong>Fact-based (Notes)</strong> PDF to launch a timed quiz with rollover time and negative marking.</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Turn Any Exam PDF into a Mock Test</h2>
+            <p class="text-sm text-slate-300 mt-1">Supports <strong>single-PDF answer keys</strong> and a <strong>separate Answer Key upload</strong> across all major exam formats with automatic option &amp; numbering detection.</p>
           </div>
           <div class="shrink-0 bg-slate-900/70 border border-amber-500/30 rounded-2xl px-4 py-3 text-center">
             <div class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold">Best Score</div>
@@ -104,34 +123,95 @@
           </div>
         </div>
 
-        <!-- Primary PDF Upload & Paste Zone -->
-        <div id="dropZone" class="mt-5 p-5 rounded-2xl bg-slate-900/60 border-2 border-dashed border-slate-600/80 hover:border-indigo-400/80 transition">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <!-- Auto-Saved Session Resume Banner -->
+        <div id="resumeSessionBanner" class="hidden mt-5 p-4 rounded-2xl bg-cyan-500/15 border border-cyan-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-pop">
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="history" class="w-5 h-5 text-cyan-300 shrink-0 mt-0.5"></i>
             <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Quiz</span>
-                <span id="bankSourceBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">Sample Demo (5 MCQs)</span>
-              </div>
-              <p id="pdfStatusText" class="text-xs text-slate-300 mt-1.5">Drag &amp; drop any <strong>MCQ</strong> or <strong>Fact-Based</strong> PDF here, click <strong>Upload PDF</strong>, or paste text.</p>
+              <div class="text-sm font-bold text-white">Unfinished Test Found</div>
+              <div id="resumeSessionMeta" class="text-xs text-cyan-100/90 mt-0.5">Resume where you left off.</div>
             </div>
-            <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="resumeSavedBtn" type="button" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition shadow">
+              Resume Test
+            </button>
+            <button id="discardSavedBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-xs font-semibold transition">
+              Discard
+            </button>
+          </div>
+        </div>
+
+        <!-- Dual Upload Zone: Question Paper + Separate Answer Key -->
+        <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Question Paper PDF Upload (7 cols) -->
+          <div id="dropZone" class="lg:col-span-7 p-5 rounded-2xl bg-slate-900/60 border-2 border-dashed border-slate-600/80 hover:border-indigo-400/80 transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-indigo-300 flex items-center gap-1.5">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i> 1. Question Paper
+                  </span>
+                  <span id="bankSourceBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">Sample Demo (5 MCQs)</span>
+                </div>
+                <button id="resetDemoBtn" type="button" class="hidden text-[11px] font-semibold text-slate-300 hover:text-white underline">
+                  Reset Demo
+                </button>
+              </div>
+              <p id="pdfStatusText" class="text-xs text-slate-300 mt-2">Drag &amp; drop any <strong>MCQ</strong> or <strong>Fact-Based</strong> PDF here. Works with <code>(a)–(d)</code>, <code>a)–d)</code>, <code>A.–D.</code>, <code>(1)–(4)</code>, and <code>(i)–(iv)</code> formats.</p>
+            </div>
+            <div class="flex items-center gap-2 mt-4 flex-wrap">
               <label for="pdfUploadInput" class="cursor-pointer px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow">
                 <i data-lucide="file-up" class="w-4 h-4"></i>
-                <span>Upload PDF</span>
+                <span>Upload Question PDF</span>
               </label>
-              <input id="pdfUploadInput" type="file" accept=".pdf,application/pdf" class="hidden" />
+              <input id="pdfUploadInput" type="file" accept=".pdf,application/pdf,.txt" class="hidden" />
               <button id="openPasteBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-600 transition flex items-center gap-1.5">
                 <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
                 <span>Paste Text</span>
               </button>
-              <button id="resetDemoBtn" type="button" class="hidden px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-600 transition">
-                Reset Demo
+            </div>
+            <div id="pdfErrorBox" class="hidden mt-3 p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-200 text-xs"></div>
+          </div>
+
+          <!-- Separate Answer Key Upload (5 cols) -->
+          <div id="keyDropZone" class="lg:col-span-5 p-5 rounded-2xl bg-slate-900/60 border-2 border-dashed border-emerald-500/40 hover:border-emerald-400 transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+                  <i data-lucide="key-round" class="w-3.5 h-3.5"></i> 2. Answer Key (Separate)
+                </span>
+                <button id="clearKeyBtn" type="button" class="hidden text-[11px] font-semibold text-rose-300 hover:text-rose-200 underline">
+                  Clear Key
+                </button>
+              </div>
+              <div class="mt-2">
+                <span id="keyStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                  Demo Key Loaded (5/5)
+                </span>
+              </div>
+              <p id="keyStatusText" class="text-xs text-slate-300 mt-1.5">Optional. Auto-detects keys inside single PDFs, or upload/paste a separate key file (PDF, TXT, CSV).</p>
+            </div>
+            <div class="flex items-center gap-2 mt-4 flex-wrap">
+              <label for="keyUploadInput" class="cursor-pointer px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>Upload Key PDF/TXT</span>
+              </label>
+              <input id="keyUploadInput" type="file" accept=".pdf,application/pdf,.txt,.csv" class="hidden" />
+              <button id="openKeyPasteBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-600 transition flex items-center gap-1.5">
+                <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
+                <span>Paste Key</span>
+              </button>
+              <button id="viewKeyMapBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 text-xs font-semibold border border-cyan-400/40 transition flex items-center gap-1.5">
+                <i data-lucide="list-check" class="w-3.5 h-3.5"></i>
+                <span>Check Mapping</span>
               </button>
             </div>
+            <div id="keyErrorBox" class="hidden mt-3 p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-200 text-xs"></div>
           </div>
-          <div id="pdfErrorBox" class="hidden mt-3 p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-200 text-xs"></div>
-          <div id="noKeyNoticeBox" class="hidden mt-3 p-3 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-200 text-xs"></div>
         </div>
+
+        <div id="noKeyNoticeBox" class="hidden mt-3 p-3 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-200 text-xs"></div>
 
         <!-- Institution / Conductor & Student Details -->
         <div class="mt-4 p-4 rounded-2xl bg-slate-900/55 border border-slate-700/60">
@@ -139,12 +219,12 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label for="institutionInput" class="text-[11px] text-slate-400 block mb-1">Institution / Conductor Name</label>
-              <input id="institutionInput" type="text" placeholder="e.g. Apex Academy / Altamash Hussain"
+              <input id="institutionInput" type="text" placeholder="e.g. Hussain Academy / Altamash Hussain"
                 class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-white text-xs font-semibold focus:outline-none focus:border-indigo-400" />
             </div>
             <div>
               <label for="studentNameInput" class="text-[11px] text-slate-400 block mb-1">Student / Candidate Name</label>
-              <input id="studentNameInput" type="text" placeholder="e.g. Rahul Sharma"
+              <input id="studentNameInput" type="text" placeholder="e.g. Mohd Qazim"
                 class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-white text-xs font-semibold focus:outline-none focus:border-indigo-400" />
             </div>
             <div>
@@ -166,7 +246,7 @@
             <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2" id="presetGrid"></div>
           </div>
 
-          <!-- Custom Range + Marking Preset + Shuffle -->
+          <!-- Custom Range + Exam Board / Marking Preset + Shuffle -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="bg-slate-900/55 border border-slate-700/60 rounded-2xl p-4">
               <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Custom Range</label>
@@ -186,34 +266,74 @@
             </div>
 
             <div class="bg-slate-900/55 border border-slate-700/60 rounded-2xl p-4">
-              <label for="markingPresetSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Marking Scheme</label>
+              <label for="markingPresetSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Exam Board &amp; Marking</label>
               <select id="markingPresetSelect"
                 class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white text-xs font-bold focus:outline-none focus:border-indigo-400">
-                <option value="1|0.25">CA / Banking (+1 / -0.25)</option>
-                <option value="4|1">JEE / NEET (+4 / -1)</option>
-                <option value="2|0.66">UPSC Prelims (+2 / -0.66)</option>
-                <option value="1|0">Standard (+1 / No Negative)</option>
+                <option value="1|0.25|60|ICAI / CA (Foundation & Inter)">ICAI / CA (+1 / -0.25 • 60s/Q)</option>
+                <option value="4|1|60|NEET (UG)">NEET (UG) (+4 / -1 • 60s/Q)</option>
+                <option value="4|1|120|JEE Main">JEE Main (+4 / -1 • 120s/Q)</option>
+                <option value="4|1|120|JEE Advanced">JEE Advanced (+4 / -1 • 120s/Q)</option>
+                <option value="1|0|60|CBSE 12th / 10th Boards">CBSE Class 12 / 10 Boards (+1 / 0 • 60s/Q)</option>
+                <option value="1|0|60|ISC / ICSE Boards">ISC / ICSE Boards (+1 / 0 • 60s/Q)</option>
+                <option value="1|0|60|State Boards">State Boards (UP / MH / Other) (+1 / 0 • 60s/Q)</option>
+                <option value="5|1|60|CUET (UG / PG)">CUET (UG / PG) (+5 / -1 • 60s/Q)</option>
+                <option value="2|0.66|72|UPSC Prelims (GS)">UPSC Prelims (+2 / -0.66 • 72s/Q)</option>
+                <option value="2|0.5|45|SSC / Railways (CGL, CHSL, RRB)">SSC / Railways (+2 / -0.5 • 45s/Q)</option>
+                <option value="1|0.25|45|IBPS / SBI Banking">IBPS / SBI Banking (+1 / -0.25 • 45s/Q)</option>
+                <option value="1|0.25|60|CLAT / Law">CLAT / Law (+1 / -0.25 • 60s/Q)</option>
+                <option value="1|0.33|120|GATE (1-Mark)">GATE 1-Mark (+1 / -0.33 • 120s/Q)</option>
+                <option value="2|0.66|180|GATE (2-Mark)">GATE 2-Mark (+2 / -0.66 • 180s/Q)</option>
+                <option value="1|0|60|Standard (No Negative)">Standard (+1 / No Negative • 60s/Q)</option>
+                <option value="custom">Custom Marking &amp; Timer...</option>
               </select>
-              <div id="markingPreviewText" class="text-[11px] text-slate-400 mt-1.5">+1 for correct, -0.25 for wrong</div>
+              <div id="customMarkingRow" class="hidden grid grid-cols-3 gap-2 mt-2.5">
+                <div>
+                  <label for="customCorrectInput" class="text-[10px] text-slate-400 block mb-0.5">+Marks</label>
+                  <input id="customCorrectInput" type="number" step="0.25" min="0" value="4"
+                    class="w-full px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-white text-xs font-bold focus:outline-none focus:border-indigo-400" />
+                </div>
+                <div>
+                  <label for="customWrongInput" class="text-[10px] text-slate-400 block mb-0.5">-Penalty</label>
+                  <input id="customWrongInput" type="number" step="0.01" min="0" value="1"
+                    class="w-full px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-white text-xs font-bold focus:outline-none focus:border-indigo-400" />
+                </div>
+                <div>
+                  <label for="customSecondsInput" class="text-[10px] text-slate-400 block mb-0.5">Sec/Q</label>
+                  <input id="customSecondsInput" type="number" step="5" min="10" max="600" value="60"
+                    class="w-full px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-white text-xs font-bold focus:outline-none focus:border-indigo-400" />
+                </div>
+              </div>
+              <div id="markingPreviewText" class="text-[11px] text-slate-400 mt-1.5">+1 for correct, -0.25 for wrong • 60s/Q</div>
             </div>
 
-            <div class="bg-slate-900/55 border border-slate-700/60 rounded-2xl p-4 flex items-center justify-between">
-              <div>
-                <div class="text-sm font-semibold text-white">Shuffle Order</div>
-                <div class="text-xs text-slate-400 mt-0.5">Randomize questions</div>
+            <div class="bg-slate-900/55 border border-slate-700/60 rounded-2xl p-4 flex flex-col justify-between gap-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-sm font-semibold text-white">Shuffle Order</div>
+                  <div class="text-xs text-slate-400 mt-0.5">Randomize questions</div>
+                </div>
+                <button id="shuffleToggle" type="button" role="switch" aria-checked="false"
+                  class="w-12 h-7 rounded-full bg-slate-700 relative transition-colors focus:outline-none shrink-0">
+                  <span id="shuffleKnob" class="block w-5 h-5 rounded-full bg-white shadow transform translate-x-1 transition-transform"></span>
+                </button>
               </div>
-              <button id="shuffleToggle" type="button" role="switch" aria-checked="false"
-                class="w-12 h-7 rounded-full bg-slate-700 relative transition-colors focus:outline-none shrink-0">
-                <span id="shuffleKnob" class="block w-5 h-5 rounded-full bg-white shadow transform translate-x-1 transition-transform"></span>
-              </button>
+              <div class="pt-2 border-t border-slate-700/50 flex items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-400">Option Labels</span>
+                <select id="optionLabelSelect"
+                  class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-white text-[11px] font-semibold focus:outline-none focus:border-indigo-400">
+                  <option value="auto">Auto-detect (A–D / 1–4)</option>
+                  <option value="alpha">Force A, B, C, D</option>
+                  <option value="num">Force 1, 2, 3, 4 (NEET/JEE)</option>
+                </select>
+              </div>
             </div>
           </div>
 
           <!-- Rollover rule + Start CTA -->
           <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
             <div class="flex items-center gap-2 text-xs text-slate-300 flex-wrap">
-              <span class="px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-200 flex items-center gap-1">
-                <i data-lucide="timer" class="w-3.5 h-3.5 text-cyan-400"></i> 1m/Q + extra time carries over
+              <span id="timerRuleChip" class="px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-200 flex items-center gap-1">
+                <i data-lucide="timer" class="w-3.5 h-3.5 text-cyan-400"></i> 60s/Q + extra time carries over
               </span>
               <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 flex items-center gap-1">
                 <i data-lucide="scissors" class="w-3.5 h-3.5 text-amber-400"></i> 50:50
@@ -294,10 +414,15 @@
 
         <!-- Question Card -->
         <div id="questionCard" class="glass-card rounded-3xl p-5 sm:p-7 shadow-2xl">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <span id="qSectionBadge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-400/25">
-              Demo
-            </span>
+          <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="qSectionBadge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-400/25">
+                Demo
+              </span>
+              <span id="qBoardBadge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+                ICAI / CA
+              </span>
+            </div>
             <span id="qNumberBadge" class="text-xs font-medium text-slate-400">Q#1</span>
           </div>
 
@@ -325,18 +450,36 @@
 
           <div id="optionsContainer" class="grid grid-cols-1 gap-3"></div>
 
-          <!-- Question Navigation: Previous & Skip -->
-          <div id="navActionBar" class="mt-5 pt-4 border-t border-slate-700/60 flex items-center justify-between gap-3">
+          <!-- Question Navigation: Previous, Palette & Skip -->
+          <div id="navActionBar" class="mt-5 pt-4 border-t border-slate-700/60 flex items-center justify-between gap-2 sm:gap-3 flex-wrap">
             <button id="prevQuestionBtn" type="button"
               class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 disabled:opacity-35 disabled:cursor-not-allowed">
               <i data-lucide="arrow-left" class="w-4 h-4"></i>
               <span>Previous</span>
+            </button>
+            <button id="paletteToggleBtn" type="button"
+              class="px-3.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-indigo-400/40 text-indigo-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+              <i data-lucide="grid-3x3" class="w-4 h-4 text-indigo-400"></i>
+              <span id="paletteToggleLabel">Palette</span>
             </button>
             <button id="skipQuestionBtn" type="button"
               class="px-4 py-2 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/40 text-violet-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 disabled:opacity-35 disabled:cursor-not-allowed">
               <i data-lucide="skip-forward" class="w-4 h-4"></i>
               <span>Skip Question</span>
             </button>
+          </div>
+
+          <!-- Collapsible Question Palette Panel -->
+          <div id="questionPalettePanel" class="hidden mt-4 p-4 rounded-2xl bg-slate-900/75 border border-slate-700/70 animate-pop">
+            <div class="flex items-center justify-between gap-2 flex-wrap mb-3">
+              <div class="text-xs font-bold text-white uppercase tracking-wider">Question Palette</div>
+              <div id="paletteStats" class="flex items-center gap-3 text-[11px] font-semibold text-slate-300 flex-wrap">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span> Answered: 0</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-violet-500"></span> Skipped: 0</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-700 border border-slate-500"></span> Unvisited: 0</span>
+              </div>
+            </div>
+            <div id="questionPaletteGrid" class="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-12 gap-1.5 max-h-48 overflow-y-auto pr-1"></div>
           </div>
 
           <!-- Feedback Banner -->
@@ -346,6 +489,7 @@
               <div>
                 <div id="feedbackTitle" class="font-bold text-sm"></div>
                 <div id="feedbackDetail" class="text-xs text-slate-300 mt-0.5"></div>
+                <div id="feedbackExplanation" class="hidden text-xs text-slate-200/90 mt-1 italic"></div>
                 <div id="rolloverNote" class="text-xs text-cyan-300 font-semibold mt-1"></div>
               </div>
             </div>
@@ -397,6 +541,7 @@
             </div>
             <div class="text-left sm:text-right">
               <div id="resultQuizTitle" class="text-xs font-semibold text-slate-300 print-dark">Quiz</div>
+              <div id="resultBoardLabel" class="text-[11px] font-semibold text-cyan-300 print-muted mt-0.5"></div>
               <div id="resultTimestamp" class="text-[11px] text-slate-400 print-muted mt-0.5"></div>
             </div>
           </div>
@@ -485,8 +630,8 @@
             class="w-full text-left p-4 rounded-2xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/40 transition flex items-start gap-3">
             <i data-lucide="list-checks" class="w-5 h-5 text-indigo-400 shrink-0 mt-0.5"></i>
             <div>
-              <div class="text-sm font-bold text-white">MCQ-Based PDF</div>
-              <div class="text-xs text-slate-300 mt-0.5">Contains numbered questions with (a), (b), (c), (d) options.</div>
+              <div class="text-sm font-bold text-white">MCQ-Based PDF (All Boards)</div>
+              <div class="text-xs text-slate-300 mt-0.5">Supports ICAI, NEET, JEE, CBSE, ISC, CUET, UPSC, SSC using (a)–(d), a)–d), A.–D., (1)–(4), or (i)–(iv) options.</div>
             </div>
           </button>
           <button id="chooseFactPdfBtn" type="button"
@@ -501,11 +646,68 @@
       </div>
     </div>
 
+    <!-- Answer Key Check Modal (Asked for MCQ PDFs) -->
+    <div id="answerKeyPromptModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="glass-card rounded-3xl p-6 max-w-md w-full shadow-2xl border border-emerald-500/40 animate-pop">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <i data-lucide="key-round" class="w-5 h-5 text-emerald-400"></i>
+            Answer Key Attached?
+          </h3>
+          <button id="closeAkPromptBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <p id="akPromptFileName" class="text-xs text-indigo-300 font-semibold mb-1.5">document.pdf</p>
+        <p class="text-xs text-slate-300 mb-4">Does this PDF already contain an Answer Key (at the end, after each question, in a table, or in solutions)?</p>
+        <div class="space-y-2.5">
+          <button id="akYesAttachedBtn" type="button"
+            class="w-full text-left p-3.5 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 transition flex items-start gap-3">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
+            <div>
+              <div class="text-sm font-bold text-white">Yes, Answer Key is attached in this PDF</div>
+              <div class="text-xs text-slate-300 mt-0.5">Auto-detect any key format (tables, rows, columns, inline, solutions, numeric, or Roman).</div>
+            </div>
+          </button>
+          <button id="akNoUploadSeparateBtn" type="button"
+            class="w-full text-left p-3.5 rounded-2xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/40 transition flex items-start gap-3">
+            <i data-lucide="file-up" class="w-5 h-5 text-indigo-400 shrink-0 mt-0.5"></i>
+            <div>
+              <div class="text-sm font-bold text-white">No, upload Answer Key separately</div>
+              <div class="text-xs text-slate-300 mt-0.5">Load questions now and choose a separate Answer Key PDF/TXT/CSV or paste it.</div>
+            </div>
+          </button>
+          <button id="akSkipSelfCheckBtn" type="button"
+            class="w-full text-left p-3 rounded-2xl bg-slate-800/70 hover:bg-slate-700/80 border border-slate-600/70 transition flex items-center gap-3">
+            <i data-lucide="bookmark" class="w-4 h-4 text-amber-300 shrink-0"></i>
+            <div class="text-xs font-semibold text-slate-200">No key at all — Practice in Self-Check Mode</div>
+          </button>
+        </div>
+
+        <div id="akSeparateChooser" class="hidden mt-4 pt-4 border-t border-slate-700/70 animate-pop">
+          <div class="text-xs font-semibold text-indigo-200 mb-2.5">Questions loaded! Now provide the separate Answer Key:</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label for="keyUploadInput" id="akModalUploadLabel" class="cursor-pointer py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Upload Key File</span>
+            </label>
+            <button id="akModalPasteBtn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold border border-slate-600 transition flex items-center justify-center gap-1.5">
+              <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
+              <span>Paste Key Text</span>
+            </button>
+          </div>
+          <button id="akModalDoneLaterBtn" type="button" class="mt-2.5 w-full py-1.5 text-[11px] font-semibold text-slate-400 hover:text-white transition">
+            I'll upload it later from Box 2
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Paste MCQ Text Modal -->
     <div id="pasteModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="glass-card rounded-3xl p-6 max-w-lg w-full shadow-2xl border border-slate-600/70 animate-pop">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="text-lg font-bold text-white">Paste MCQ Text</h3>
+          <h3 class="text-lg font-bold text-white">Paste Question Text</h3>
           <button id="closePasteBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
@@ -514,8 +716,8 @@
           <button type="button" id="pasteModeMcq" class="py-2 px-3 rounded-xl text-xs font-bold border-2 border-indigo-500 bg-indigo-500/20 text-white transition">MCQ-Based Text</button>
           <button type="button" id="pasteModeFact" class="py-2 px-3 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-500 transition">Fact-Based Notes</button>
         </div>
-        <p id="pasteHintText" class="text-xs text-slate-300 mb-3">Paste numbered questions with <code>(a) (b) (c) (d)</code> options and optional <code>Ans: B</code> or an Answer Key section at the end.</p>
-        <textarea id="pasteTextarea" rows="7" placeholder="1. What is 2 + 2? (a) 3 (b) 4 (c) 5 (d) 6 Ans: B"
+        <p id="pasteHintText" class="text-xs text-slate-300 mb-3">Paste numbered questions with <code>(a)–(d)</code>, <code>a)–d)</code>, <code>A.–D.</code>, <code>(1)–(4)</code> (NEET/JEE), or <code>(i)–(iv)</code> options and optional inline answers or an Answer Key section.</p>
+        <textarea id="pasteTextarea" rows="7" placeholder="1. Which SI unit measures electric current? (1) Volt (2) Ampere (3) Ohm (4) Watt Ans: (2)"
           class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 text-xs focus:outline-none focus:border-indigo-400"></textarea>
         <div id="pasteErrorBox" class="hidden mt-2 text-xs text-rose-300"></div>
         <div class="flex items-center justify-between gap-2 mt-4">
@@ -530,6 +732,107 @@
       </div>
     </div>
 
+    <!-- Separate Answer Key Paste Modal -->
+    <div id="keyModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="glass-card rounded-3xl p-6 max-w-lg w-full shadow-2xl border border-emerald-500/40 animate-pop">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <i data-lucide="key-round" class="w-5 h-5 text-emerald-400"></i>
+            Paste Separate Answer Key
+          </h3>
+          <button id="closeKeyModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <p class="text-xs text-slate-300 mb-3">Accepts <strong>any format</strong>: <code>1. (a)</code>, <code>1-B</code>, <code>Q1: C</code>, <code>1. (2)</code>, <code>1-(iv)</code>, CSV/TSV <code>1,D</code>, JSON <code>{"1":"B"}</code>, two-row tables (Q# row + Ans row), vertical lists, or sequences like <code>A B C D</code> / <code>ABCD</code>.</p>
+        <textarea id="keyTextarea" rows="7" placeholder="1. (b)&#10;2. (c)&#10;3. (c)&#10;4. (a)&#10;5. (c)"
+          class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 text-xs font-mono focus:outline-none focus:border-emerald-400"></textarea>
+        <div id="keyModalErrorBox" class="hidden mt-2 text-xs text-rose-300"></div>
+        <div class="flex items-center justify-between gap-2 mt-4">
+          <button id="loadSampleKeyBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-emerald-300 text-xs font-semibold transition">
+            Load Sample Key
+          </button>
+          <div class="flex gap-2">
+            <button id="cancelKeyModalBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">Cancel</button>
+            <button id="applyPastedKeyBtn" type="button" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Apply Answer Key</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Answer Key Mapping Inspector Modal -->
+    <div id="keyMapModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="glass-card rounded-3xl p-5 sm:p-6 max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-cyan-500/40 animate-pop">
+        <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-700/60">
+          <div>
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="list-check" class="w-5 h-5 text-cyan-400"></i>
+              Answer Key Mapping Inspector
+            </h3>
+            <p class="text-xs text-slate-300 mt-0.5">Verify which answer is attached to every question—click any option button to fix or assign an answer live.</p>
+          </div>
+          <button id="closeKeyMapBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white shrink-0">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3 border-b border-slate-700/50">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="keyMapSummaryBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">0 / 0 Matched</span>
+            <div class="flex items-center gap-1 bg-slate-900/70 p-1 rounded-xl border border-slate-700/60">
+              <button type="button" data-mapfilter="all" class="keymap-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white transition">All</button>
+              <button type="button" data-mapfilter="matched" class="keymap-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition">Matched</button>
+              <button type="button" data-mapfilter="missing" class="keymap-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition">Missing</button>
+            </div>
+          </div>
+          <input id="keyMapSearchInput" type="text" placeholder="Search Q# or question text..."
+            class="w-full sm:w-56 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400" />
+        </div>
+
+        <div id="keyMapList" class="flex-1 overflow-y-auto py-3 pr-1 space-y-2.5 min-h-[180px]"></div>
+
+        <div class="pt-3 border-t border-slate-700/60 flex items-center justify-between gap-3 flex-wrap">
+          <span class="text-[11px] text-slate-400">Edits update the quiz immediately and stay in sync with the lobby counter.</span>
+          <button id="doneKeyMapBtn" type="button" class="px-5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition shadow">
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Install App Modal (iOS Safari / Manual Instructions) -->
+    <div id="installGuideModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="glass-card rounded-3xl p-6 max-w-md w-full shadow-2xl border border-emerald-500/40 animate-pop">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <i data-lucide="smartphone" class="w-5 h-5 text-emerald-400"></i>
+            Install as Offline App
+          </h3>
+          <button id="closeInstallGuideBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-700/60">
+            <div class="font-bold text-white mb-1">Windows (Chrome / Edge)</div>
+            Click the <strong>Install</strong> icon inside the browser address bar (or menu &rarr; <em>Apps</em> &rarr; <em>Install this site as an app</em>).
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-700/60">
+            <div class="font-bold text-white mb-1">Android (Chrome / Edge)</div>
+            Tap the browser menu (&#8942;) &rarr; <strong>Install app</strong> or <strong>Add to Home screen</strong>.
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-700/60">
+            <div class="font-bold text-white mb-1">iPhone / iPad (Safari)</div>
+            Tap the <strong>Share</strong> button &#91;square with arrow&#93; &rarr; scroll down and tap <strong>Add to Home Screen</strong> &rarr; tap <strong>Add</strong>.
+          </div>
+          <p class="text-[11px] text-emerald-300">After your first visit online, the app caches itself so quizzes, PDF parsing, and saved progress work offline.</p>
+        </div>
+        <div class="flex justify-end mt-5">
+          <button id="okInstallGuideBtn" type="button" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Got It</button>
+        </div>
+      </div>
+    </div>
+
     <!-- How to Use & Privacy Modal -->
     <div id="guideModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="glass-card rounded-3xl p-6 max-w-lg w-full shadow-2xl border border-slate-600/70 animate-pop">
@@ -540,10 +843,10 @@
           </button>
         </div>
         <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
-          <p><strong>1. Upload MCQ or Fact-Based PDFs:</strong> Your file is processed 100% locally in your browser. Choose <em>MCQ-Based</em> for question banks or <em>Fact-Based</em> to auto-generate MCQs from study notes.</p>
-          <p><strong>2. Supported Format:</strong> Numbered questions (<code>1.</code>, <code>2.</code>) with <code>(a) (b) (c) (d)</code> or <code>a) b) c) d)</code> options, plus optional inline <code>Ans: B</code> or an Answer Key at the end.</p>
-          <p><strong>3. Rollover Timer:</strong> Every question gives 1 minute (60s). Any unused seconds carry forward to your next unvisited question.</p>
-          <p><strong>4. Pause &amp; Submit:</strong> Pause stops the timer and locks options; clicking an option while paused ends pause and resumes the test. Submit anytime to calculate marks from your attempted questions.</p>
+          <p><strong>1. All Exam Boards Supported:</strong> Select presets for ICAI/CA, NEET, JEE Main/Advanced, CBSE, ISC/ICSE, State Boards, CUET, UPSC, SSC/Railways, Banking, CLAT, GATE, or define custom marking and timer rules.</p>
+          <p><strong>2. Single-PDF &amp; Separate Answer Key:</strong> Single PDFs with inline answers (<code>Ans: B</code>, <code>Correct Option: (2)</code>) or Answer Key / Solutions sections are auto-detected. You can also upload a separate Answer Key PDF/TXT/CSV or paste it in box <strong>2. Answer Key</strong>—even after loading the question paper.</p>
+          <p><strong>3. Supported Formats:</strong> Numbered questions (<code>1.</code>, <code>1)</code>, <code>Q.1</code>, <code>Question 1:</code>, <code>[1]</code>) with <code>(a)–(d)</code>, <code>a)–d)</code>, <code>A.–D.</code>, <code>[a]–[d]</code>, <code>(1)–(4)</code> (NEET/JEE), <code>1)–4)</code>, or <code>(i)–(iv)</code> options.</p>
+          <p><strong>4. Rollover Timer &amp; Privacy:</strong> 100% browser-based with no server uploads. Unused seconds carry forward to your next unvisited question.</p>
         </div>
         <div class="flex justify-end mt-5">
           <button id="okGuideBtn" type="button" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Got It</button>
@@ -552,30 +855,36 @@
     </div>
 
     <footer class="mt-6 text-center text-xs text-slate-500">
-      Interactive Quiz Interface • Created by Altamash Hussain • 100% Client-Side PDF Quiz Tool
+      Interactive Quiz Interface • Created by Altamash Hussain • 100% Client-Side Multi-Board PDF Quiz Tool
     </footer>
   </div>
 
   <script>
     const SAMPLE_DEMO_QUESTIONS = [
-      { id: 1, section: "Sample Demo", q: "Which data structure operates on a Last-In, First-Out (LIFO) principle?", opts: ["Queue", "Stack", "Linked List", "Hash Table"], ans: 1 },
-      { id: 2, section: "Sample Demo", q: "If a train travels at 60 km/h, how much distance does it cover in 45 minutes?", opts: ["30 km", "40 km", "45 km", "50 km"], ans: 2 },
-      { id: 3, section: "Sample Demo", q: "Which planet in our solar system has the most prominent ring system?", opts: ["Mars", "Venus", "Saturn", "Mercury"], ans: 2 },
-      { id: 4, section: "Sample Demo", q: "In economics, what typically happens to quantity demanded when price falls (ceteris paribus)?", opts: ["Quantity demanded increases", "Quantity demanded decreases", "Demand curve shifts left", "Supply becomes zero"], ans: 0 },
-      { id: 5, section: "Sample Demo", q: "What is 15% of 200?", opts: ["20", "25", "30", "35"], ans: 2 }
+      { id: 1, origNum: 1, section: "Sample Demo", q: "Which data structure operates on a Last-In, First-Out (LIFO) principle?", opts: ["Queue", "Stack", "Linked List", "Hash Table"], ans: 1, hasAns: true, exp: "" },
+      { id: 2, origNum: 2, section: "Sample Demo", q: "If a train travels at 60 km/h, how much distance does it cover in 45 minutes?", opts: ["30 km", "40 km", "45 km", "50 km"], ans: 2, hasAns: true, exp: "" },
+      { id: 3, origNum: 3, section: "Sample Demo", q: "Which planet in our solar system has the most prominent ring system?", opts: ["Mars", "Venus", "Saturn", "Mercury"], ans: 2, hasAns: true, exp: "" },
+      { id: 4, origNum: 4, section: "Sample Demo", q: "In economics, what typically happens to quantity demanded when price falls (ceteris paribus)?", opts: ["Quantity demanded increases", "Quantity demanded decreases", "Demand curve shifts left", "Supply becomes zero"], ans: 0, hasAns: true, exp: "" },
+      { id: 5, origNum: 5, section: "Sample Demo", q: "What is 15% of 200?", opts: ["20", "25", "30", "35"], ans: 2, hasAns: true, exp: "" }
     ];
 
-    let ACTIVE_BANK = [...SAMPLE_DEMO_QUESTIONS];
+    let ACTIVE_BANK = SAMPLE_DEMO_QUESTIONS.map(q => ({ ...q }));
     let currentBankName = 'Sample Demo (5 MCQs)';
     let currentHasAnswerKey = true;
-    const LETTERS = ['A', 'B', 'C', 'D'];
-    const BASE_SECONDS_PER_Q = 60;
+    let detectedOptionStyle = 'alpha'; // 'alpha' | 'num'
+    let externalAnswerKeyMap = null; // { [qNum]: 0..3 }
+    let externalAnswerKeySource = '';
+
+    const ALPHA_LETTERS = ['A', 'B', 'C', 'D'];
+    const NUM_LETTERS = ['1', '2', '3', '4'];
 
     // Lobby State
     let rangeFrom = 1;
     let rangeTo = 5;
     let marksCorrect = 1;
     let marksWrong = 0.25;
+    let baseSecondsPerQ = 60;
+    let currentBoardLabel = 'ICAI / CA (Foundation & Inter)';
     let shuffleEnabled = false;
     let soundEnabled = true;
     let audioCtx = null;
@@ -589,7 +898,7 @@
     let answered = false;
     let isPaused = false;
     let carriedTime = 0;
-    let timeLeft = BASE_SECONDS_PER_Q;
+    let timeLeft = 60;
     let timerInterval = null;
     let lifelines = { fifty: true, time: true };
     let history = [];
@@ -613,12 +922,25 @@
     const bankSourceBadge = document.getElementById('bankSourceBadge');
     const resetDemoBtn = document.getElementById('resetDemoBtn');
 
+    const keyDropZone = document.getElementById('keyDropZone');
+    const keyUploadInput = document.getElementById('keyUploadInput');
+    const keyStatusBadge = document.getElementById('keyStatusBadge');
+    const keyStatusText = document.getElementById('keyStatusText');
+    const keyErrorBox = document.getElementById('keyErrorBox');
+    const clearKeyBtn = document.getElementById('clearKeyBtn');
+
     const presetGrid = document.getElementById('presetGrid');
     const rangeFromInput = document.getElementById('rangeFromInput');
     const rangeToInput = document.getElementById('rangeToInput');
     const selectedCountBadge = document.getElementById('selectedCountBadge');
     const markingPresetSelect = document.getElementById('markingPresetSelect');
+    const customMarkingRow = document.getElementById('customMarkingRow');
+    const customCorrectInput = document.getElementById('customCorrectInput');
+    const customWrongInput = document.getElementById('customWrongInput');
+    const customSecondsInput = document.getElementById('customSecondsInput');
     const markingPreviewText = document.getElementById('markingPreviewText');
+    const optionLabelSelect = document.getElementById('optionLabelSelect');
+    const timerRuleChip = document.getElementById('timerRuleChip');
 
     const hudProgress = document.getElementById('hudProgress');
     const hudScore = document.getElementById('hudScore');
@@ -650,6 +972,7 @@
 
     const questionCard = document.getElementById('questionCard');
     const qSectionBadge = document.getElementById('qSectionBadge');
+    const qBoardBadge = document.getElementById('qBoardBadge');
     const qNumberBadge = document.getElementById('qNumberBadge');
     const questionText = document.getElementById('questionText');
     const optionsContainer = document.getElementById('optionsContainer');
@@ -658,6 +981,7 @@
     const feedbackIcon = document.getElementById('feedbackIcon');
     const feedbackTitle = document.getElementById('feedbackTitle');
     const feedbackDetail = document.getElementById('feedbackDetail');
+    const feedbackExplanation = document.getElementById('feedbackExplanation');
     const rolloverNote = document.getElementById('rolloverNote');
     const nextQuestionBtn = document.getElementById('nextQuestionBtn');
     const nextBtnLabel = document.getElementById('nextBtnLabel');
@@ -669,11 +993,30 @@
     const pasteModal = document.getElementById('pasteModal');
     const pasteTextarea = document.getElementById('pasteTextarea');
     const pasteErrorBox = document.getElementById('pasteErrorBox');
+    const keyModal = document.getElementById('keyModal');
+    const keyTextarea = document.getElementById('keyTextarea');
+    const keyModalErrorBox = document.getElementById('keyModalErrorBox');
     const guideModal = document.getElementById('guideModal');
 
+    function getActiveOptionLabels() {
+      const mode = optionLabelSelect.value;
+      if (mode === 'num') return NUM_LETTERS;
+      if (mode === 'alpha') return ALPHA_LETTERS;
+      return detectedOptionStyle === 'num' ? NUM_LETTERS : ALPHA_LETTERS;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function formatMMSS(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
+      const safe = Math.max(0, sec);
+      const m = Math.floor(safe / 60);
+      const s = safe % 60;
       return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     }
 
@@ -745,14 +1088,32 @@
       } catch (e) {}
     }
 
-    markingPresetSelect.addEventListener('change', () => {
-      const [c, w] = markingPresetSelect.value.split('|').map(Number);
-      marksCorrect = c;
-      marksWrong = w;
-      markingPreviewText.textContent = w > 0
-        ? `+${c} for correct, -${w} for wrong`
-        : `+${c} for correct, no negative marking`;
-    });
+    function updateMarkingUI() {
+      if (markingPresetSelect.value === 'custom') {
+        customMarkingRow.classList.remove('hidden');
+        marksCorrect = Math.max(0, parseFloat(customCorrectInput.value) || 0);
+        marksWrong = Math.max(0, parseFloat(customWrongInput.value) || 0);
+        baseSecondsPerQ = Math.max(10, Math.min(600, parseInt(customSecondsInput.value, 10) || 60));
+        currentBoardLabel = 'Custom Exam Pattern';
+      } else {
+        customMarkingRow.classList.add('hidden');
+        const parts = markingPresetSelect.value.split('|');
+        marksCorrect = parseFloat(parts[0]);
+        marksWrong = parseFloat(parts[1]);
+        baseSecondsPerQ = parseInt(parts[2], 10) || 60;
+        currentBoardLabel = parts[3] || 'Standard';
+      }
+      markingPreviewText.textContent = marksWrong > 0
+        ? `+${marksCorrect} for correct, -${marksWrong} for wrong • ${baseSecondsPerQ}s/Q`
+        : `+${marksCorrect} for correct, no negative marking • ${baseSecondsPerQ}s/Q`;
+      timerRuleChip.innerHTML = `<i data-lucide="timer" class="w-3.5 h-3.5 text-cyan-400"></i> ${baseSecondsPerQ}s/Q + extra time carries over`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    markingPresetSelect.addEventListener('change', updateMarkingUI);
+    customCorrectInput.addEventListener('input', updateMarkingUI);
+    customWrongInput.addEventListener('input', updateMarkingUI);
+    customSecondsInput.addEventListener('input', updateMarkingUI);
 
     function renderPresets() {
       const total = ACTIVE_BANK.length;
@@ -805,79 +1166,576 @@
     rangeFromInput.addEventListener('input', syncRangeUI);
     rangeToInput.addEventListener('input', syncRangeUI);
 
-    function parseMcqText(rawText, sourceLabel) {
-      const cleaned = rawText.replace(/\r/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n+/g, ' ').trim();
-      const ansMap = {};
-      const keySectionMatch = cleaned.match(/(?:answer\s*key|answers)\s*[:\-]?([\s\S]+)$/i);
-      let bodyText = cleaned;
-      if (keySectionMatch && keySectionMatch.index > cleaned.length * 0.45) {
-        const keyStr = keySectionMatch[1];
-        bodyText = cleaned.slice(0, keySectionMatch.index);
-        for (const m of keyStr.matchAll(/(\d{1,4})\s*[.):\-]?\s*\(?([A-Da-d])\)?/g)) {
-          ansMap[parseInt(m[1], 10)] = m[2].toUpperCase();
+    // ==================== PDF TEXT EXTRACTION (LINE-PRESERVING) ====================
+    async function extractTextFromPdf(file, onProgress) {
+      if (!window.pdfjsLib) throw new Error('PDF reader library is still loading. Please try again in a moment.');
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const buf = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+      let fullText = '';
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        if (onProgress) onProgress(p, pdf.numPages);
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const items = content.items.filter(it => it.str && it.str.trim() !== '');
+
+        // Group items into visual lines by Y-coordinate (tolerance 4px)
+        const lines = [];
+        for (const it of items) {
+          const y = it.transform ? it.transform[5] : 0;
+          const x = it.transform ? it.transform[4] : 0;
+          let line = lines.find(l => Math.abs(l.y - y) <= 4);
+          if (!line) {
+            line = { y, parts: [] };
+            lines.push(line);
+          }
+          line.parts.push({ x, str: it.str });
+        }
+
+        // Sort lines top-to-bottom, parts left-to-right
+        lines.sort((a, b) => b.y - a.y);
+        const pageLines = lines.map(l => {
+          l.parts.sort((a, b) => a.x - b.x);
+          return l.parts.map(pt => pt.str).join(' ').replace(/[ \t]+/g, ' ').trim();
+        }).filter(Boolean);
+
+        fullText += '\n' + pageLines.join('\n') + '\n';
+      }
+      return fullText;
+    }
+
+    async function readUploadedDocument(file, onProgress) {
+      if (file.name.toLowerCase().endsWith('.txt') || file.name.toLowerCase().endsWith('.csv') || file.type === 'text/plain' || file.type === 'text/csv') {
+        return await file.text();
+      }
+      return await extractTextFromPdf(file, onProgress);
+    }
+
+    // ==================== UNIVERSAL ALL-FORMAT ANSWER KEY PARSER ====================
+    function tokenToOptionIndex(tok) {
+      const clean = String(tok || '').trim().toUpperCase().replace(/[()[\].:;,\-–—]/g, '');
+      if (clean === 'A' || clean === '1' || clean === 'I' || clean === 'OPT A' || clean === 'OPTION A') return 0;
+      if (clean === 'B' || clean === '2' || clean === 'II' || clean === 'OPT B' || clean === 'OPTION B') return 1;
+      if (clean === 'C' || clean === '3' || clean === 'III' || clean === 'OPT C' || clean === 'OPTION C') return 2;
+      if (clean === 'D' || clean === '4' || clean === 'IV' || clean === 'OPT D' || clean === 'OPTION D') return 3;
+      return -1;
+    }
+
+    function isValidAnsToken(tok, allowNumeric = true) {
+      const clean = String(tok || '').trim().replace(/^[([\s]+|[)\].:;\s]+$/g, '');
+      if (/^[A-Da-d]$/.test(clean)) return true;
+      if (/^(?:iv|iii|ii|i)$/i.test(clean)) return true;
+      if (allowNumeric && /^[1-4]$/.test(clean)) return true;
+      return false;
+    }
+
+    function parseAnswerKeyMap(rawText, preferNumeric = false, isStandaloneKey = false) {
+      const map = {};
+      if (!rawText || !rawText.trim()) return map;
+      const trimmed = rawText.trim();
+
+      // Format A: JSON object {"1":"B"} or JSON array ["A","B","C"]
+      if ((trimmed.startsWith('{') && trimmed.endsWith('}')) || (trimmed.startsWith('[') && trimmed.endsWith(']'))) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          if (Array.isArray(parsed)) {
+            parsed.forEach((v, i) => {
+              const idx = tokenToOptionIndex(v);
+              if (idx >= 0) map[i + 1] = idx;
+            });
+            if (Object.keys(map).length > 0) return map;
+          } else if (parsed && typeof parsed === 'object') {
+            for (const [k, v] of Object.entries(parsed)) {
+              const numMatch = String(k).match(/\d{1,4}/);
+              const idx = tokenToOptionIndex(v);
+              if (numMatch && idx >= 0) map[parseInt(numMatch[0], 10)] = idx;
+            }
+            if (Object.keys(map).length > 0) return map;
+          }
+        } catch (e) {}
+      }
+
+      const normalized = trimmed.replace(/\r/g, '\n').replace(/→|=>|->/g, ':');
+      const lines = normalized.split('\n').map(l => l.trim()).filter(Boolean);
+
+      // Format B: Horizontal 2-row matrix tables (e.g. "Q.No  1  2  3  4" followed by "Ans   A  B  C  D" or "2  3  1  4")
+      for (let i = 0; i < lines.length - 1; i++) {
+        const row1 = lines[i].replace(/^(?:q(?:uestion)?\.?\s*(?:no\.?|#)?|s\.?\s*no\.?|sr\.?\s*no\.?|no\.?)\s*[:\-]?\s*/i, '');
+        const row2 = lines[i + 1].replace(/^(?:ans(?:wer)?\.?|key|correct(?:\s*opt(?:ion)?)?|sol(?:ution)?\.?)\s*[:\-]?\s*/i, '');
+        const nums = row1.split(/[\s,;|\t]+/).filter(Boolean);
+        const vals = row2.split(/[\s,;|\t]+/).filter(Boolean);
+
+        if (nums.length >= 2 && vals.length >= 2 && nums.every(n => /^\d{1,4}\.?$/.test(n))) {
+          const allAlphaOrRoman = vals.every(v => isValidAnsToken(v, false));
+          const allWithNum = vals.every(v => isValidAnsToken(v, true));
+          const hasAnsLabel = /^(?:ans|key|correct|sol)/i.test(lines[i + 1]);
+          if (allAlphaOrRoman || (allWithNum && (hasAnsLabel || preferNumeric || isStandaloneKey))) {
+            const pairLen = Math.min(nums.length, vals.length);
+            for (let j = 0; j < pairLen; j++) {
+              const qNum = parseInt(nums[j], 10);
+              const idx = tokenToOptionIndex(vals[j]);
+              if (qNum > 0 && qNum <= 5000 && idx >= 0) map[qNum] = idx;
+            }
+          }
         }
       }
 
-      const qMatches = [...bodyText.matchAll(/(?:^|\s)(?:Q\.?\s*)?(\d{1,4})[.)]\s+/g)];
+      // Format C: CSV / TSV lines (e.g., "1,B" or "1\t(2)" or "Q1,C")
+      for (const line of lines) {
+        const csvMatch = line.match(/^(?:q(?:uestion)?\.?\s*)?(\d{1,4})\s*[,\t;|]\s*(?:ans(?:wer)?\.?\s*[:\-]?\s*)?[\[(]?\s*([A-Da-d1-4]|iv|iii|ii|i)\s*[\])]?(?:\s|$)/i);
+        if (csvMatch) {
+          const qNum = parseInt(csvMatch[1], 10);
+          const idx = tokenToOptionIndex(csvMatch[2]);
+          if (qNum > 0 && qNum <= 5000 && idx >= 0 && map[qNum] === undefined) {
+            map[qNum] = idx;
+          }
+        }
+      }
+
+      // Format D: Explicit numbered pairs on the SAME line ("1. (b)", "1) B", "Q.1: c", "Ques 2 = D", "No. 3: (2)", "1-(iv)", "01 [C]", "Q1 Ans: B")
+      const pairRegex = /(?:^|[\s,;|])(?:Q(?:ues(?:tion)?)?\.?|No\.?)?[ \t]*(\d{1,4})[ \t]*(?:[.):\-–—=|,]|[ \t]+(?=[\[(]|ans\b|key\b|opt\b))[ \t]*(?:(?:ans(?:wer)?|key|correct|opt(?:ion)?|sol(?:ution)?)\.?[ \t]*[:\-–—=]?[ \t]*)?[\[(]?[ \t]*([A-Da-d1-4]|iv|iii|ii|i)[ \t]*[\])]?(?=$|[\s,;|.)\]])/gim;
+      for (const m of normalized.matchAll(pairRegex)) {
+        const qNum = parseInt(m[1], 10);
+        const rawTok = m[2];
+        if (!Number.isFinite(qNum) || qNum <= 0 || qNum > 5000) continue;
+        if (map[qNum] !== undefined) continue;
+
+        const isNumTok = /^[1-4]$/.test(rawTok);
+        if (isNumTok) {
+          const afterNum = m[0].slice(m[0].indexOf(m[1]) + m[1].length);
+          const hasExplicitWrapperOrSep = /[\[(]|[.):\-–—=|,]|ans|key|opt|sol/i.test(afterNum);
+          if (!hasExplicitWrapperOrSep && !preferNumeric) continue;
+        }
+        const idx = tokenToOptionIndex(rawTok);
+        if (idx >= 0) map[qNum] = idx;
+      }
+
+      // Format E: Compact grid pairs ("1 A  2 B  3 C  4 D")
+      const gridAlphaRegex = /(?:^|[\s,;|])(\d{1,4})\s+([A-Da-d])(?=$|[\s,;|])/g;
+      for (const m of normalized.matchAll(gridAlphaRegex)) {
+        const qNum = parseInt(m[1], 10);
+        if (qNum > 0 && qNum <= 5000 && map[qNum] === undefined) {
+          const idx = tokenToOptionIndex(m[2]);
+          if (idx >= 0) map[qNum] = idx;
+        }
+      }
+
+      // Format F: Vertical paired lines ("1" on one line, "(b)" or "B" or "2" on the next line)
+      if (Object.keys(map).length < 3 || isStandaloneKey) {
+        for (let i = 0; i < lines.length - 1; i++) {
+          const qLine = lines[i].match(/^(?:Q\.?\s*)?(\d{1,4})[.)]?$/i);
+          const aLine = lines[i + 1].match(/^[\[(]?\s*([A-Da-d1-4]|iv|iii|ii|i)\s*[\])]?$/i);
+          if (qLine && aLine) {
+            const qNum = parseInt(qLine[1], 10);
+            const isNumTok = /^[1-4]$/.test(aLine[1]);
+            const hasWrap = /[\[(]/.test(lines[i + 1]);
+            if (qNum > 0 && qNum <= 5000 && map[qNum] === undefined && (!isNumTok || hasWrap || preferNumeric || isStandaloneKey)) {
+              const idx = tokenToOptionIndex(aLine[1]);
+              if (idx >= 0) {
+                map[qNum] = idx;
+                i++;
+              }
+            }
+          }
+        }
+      }
+
+      // Format G: Plain sequential lists (ONLY in standalone key files or explicitly isolated Answer Key blocks)
+      if (isStandaloneKey && Object.keys(map).length === 0) {
+        // G1: Continuous string like "ABCDABDC"
+        const compact = trimmed.replace(/\s+/g, '');
+        if (/^[A-Da-d]{3,}$/.test(compact)) {
+          compact.split('').forEach((ch, idx) => { map[idx + 1] = tokenToOptionIndex(ch); });
+          return map;
+        }
+        // G2: Space/comma/newline separated tokens: "A B C D", "(a), (c), (b)", or "1 3 2 4"
+        const seqTokens = trimmed
+          .replace(/^(?:answer\s*key|answers|key)\s*[:\-]?/i, '')
+          .split(/[\s,;|\n]+/)
+          .filter(Boolean);
+        if (seqTokens.length >= 2 && seqTokens.every(t => isValidAnsToken(t, preferNumeric || seqTokens.every(x => /^[\[(]?[1-4][\])]?$/.test(x))))) {
+          seqTokens.forEach((tok, idx) => {
+            const optIdx = tokenToOptionIndex(tok);
+            if (optIdx >= 0) map[idx + 1] = optIdx;
+          });
+        }
+      }
+
+      return map;
+    }
+
+    function splitQuestionsAndAnswerKey(rawText) {
+      const text = rawText.replace(/\r/g, '\n');
+
+      // Find ALL answer-key / solution section headers across the entire PDF (supports multi-section papers like Physics/Chem/Bio!)
+      const headingRegex = /(?:^|\n)\s*(?:final\s+|official\s+|complete\s+|model\s+|section[\s\-]*[a-z0-9]*\s*)?(?:answer\s*key|correct\s*answers?|answers?\s*(?:&|and)\s*(?:explanations?|solutions?|hints?)|hints?\s*(?:&|and)\s*solutions?|marking\s*scheme|ans\.?\s*key|उत्तर\s*कुंजी|key\s*to\s*(?:mcqs|questions)|answers|solutions)\s*[:\-–—]?\s*(?:\n|$|\s)/gi;
+
+      const headings = [];
+      let match;
+      while ((match = headingRegex.exec(text)) !== null) {
+        if (match.index < Math.min(160, text.length * 0.08)) continue;
+        headings.push(match.index);
+      }
+
+      let mergedMap = {};
+      let firstKeySplit = -1;
+
+      const stripRanges = [];
+      if (headings.length > 0) {
+        for (let i = 0; i < headings.length; i++) {
+          const start = headings[i];
+          const nextHeading = i + 1 < headings.length ? headings[i + 1] : text.length;
+          let chunkEnd = nextHeading;
+
+          // If another MCQ block (numbered question followed by options) starts inside this chunk,
+          // stop the key chunk right before that next question so multi-section PDFs keep ALL questions!
+          const afterHeader = text.slice(start, nextHeading);
+          // Scan line-by-line to find the start of the next real MCQ (ignoring short key lines like "1. (2)")
+          const chunkLines = afterHeader.split('\n');
+          let offset = 0;
+          for (let li = 0; li < chunkLines.length; li++) {
+            const line = chunkLines[li];
+            const trim = line.trim();
+            if (li >= 1 && /^(?:Q(?:uestion)?\.?\s*)?\d{1,4}\s*[.):]\s+.{10,}$/i.test(trim) && !/^(?:Q(?:uestion)?\.?\s*)?\d{1,4}\s*[.):]\s*[\[(]?[A-Da-d1-4iv]+[\])]?(?:\s+(?:Q\.?\s*)?\d{1,4}\s*[.):]\s*[\[(]?[A-Da-d1-4iv]+[\])]?)*$/i.test(trim)) {
+              const lookahead = chunkLines.slice(li, Math.min(chunkLines.length, li + 5)).join('\n');
+              if (extractOptionsFromBlock(lookahead)) {
+                chunkEnd = start + offset;
+                break;
+              }
+            }
+            offset += line.length + 1;
+          }
+
+          const chunk = text.slice(start, chunkEnd);
+          const candidateMap = parseAnswerKeyMap(chunk, false, true);
+          if (Object.keys(candidateMap).length >= 2) {
+            mergedMap = { ...mergedMap, ...candidateMap };
+            stripRanges.push([start, chunkEnd]);
+            if (firstKeySplit === -1) firstKeySplit = start;
+          }
+        }
+      }
+
+      // Fallback: compact answer-key table OR two-row matrix table near end of PDF even without a heading
+      if (Object.keys(mergedMap).length === 0 && text.length > 250) {
+        const lines = text.split('\n');
+        for (let i = Math.floor(lines.length * 0.4); i < lines.length; i++) {
+          const tail = lines.slice(i).join('\n');
+          const lineTrim = lines[i].trim();
+          const looksLikeKeyTable = /^(?:\s*(?:Q\.?\s*)?\d{1,4}\s*[.):\-–—=|,]*\s*[\[(]?[A-Da-d1-4][\])]?[\s,;|]*){3,}/i.test(lineTrim);
+          const looksLikeRowHeader = /^(?:q(?:uestion)?\.?\s*(?:no\.?|#)?|ans(?:wer)?\.?)\s+/i.test(lineTrim);
+          if (looksLikeKeyTable || looksLikeRowHeader) {
+            const candidateMap = parseAnswerKeyMap(tail, false, false);
+            if (Object.keys(candidateMap).length >= 3) {
+              firstKeySplit = text.indexOf(lines[i]);
+              mergedMap = candidateMap;
+              break;
+            }
+          }
+        }
+      }
+
+      if (stripRanges.length > 0) {
+        // Excise only the answer-key spans from back to front so questions after a section key are preserved
+        let cleanedBody = text;
+        for (let i = stripRanges.length - 1; i >= 0; i--) {
+          const [s, e] = stripRanges[i];
+          cleanedBody = cleanedBody.slice(0, s) + '\n' + cleanedBody.slice(e);
+        }
+        return {
+          bodyText: cleanedBody,
+          keyMap: mergedMap
+        };
+      }
+      if (firstKeySplit !== -1) {
+        return {
+          bodyText: text.slice(0, firstKeySplit),
+          keyMap: mergedMap
+        };
+      }
+      return { bodyText: text, keyMap: mergedMap };
+    }
+
+        // ==================== UNIVERSAL MULTI-BOARD MCQ PARSER ====================
+    function extractOptionsFromBlock(block) {
+      // Try multiple option patterns in priority order (case-insensitive)
+      const patterns = [
+        // 1. (a) ... (b) ... (c) ... (d) ...
+        { style: 'alpha', re: /(?:^|\s)\(\s*[aA]\s*\)\s*([\s\S]*?)(?:\s|\n)\(\s*[bB]\s*\)\s*([\s\S]*?)(?:\s|\n)\(\s*[cC]\s*\)\s*([\s\S]*?)(?:\s|\n)\(\s*[dD]\s*\)\s*([\s\S]*)$/ },
+        // 2. [a] ... [b] ... [c] ... [d] ...
+        { style: 'alpha', re: /(?:^|\s)\[\s*[aA]\s*\]\s*([\s\S]*?)(?:\s|\n)\[\s*[bB]\s*\]\s*([\s\S]*?)(?:\s|\n)\[\s*[cC]\s*\]\s*([\s\S]*?)(?:\s|\n)\[\s*[dD]\s*\]\s*([\s\S]*)$/ },
+        // 3. a) ... b) ... c) ... d) ...
+        { style: 'alpha', re: /(?:^|\s)[aA]\)\s*([\s\S]*?)(?:\s|\n)[bB]\)\s*([\s\S]*?)(?:\s|\n)[cC]\)\s*([\s\S]*?)(?:\s|\n)[dD]\)\s*([\s\S]*)$/ },
+        // 4. a. ... b. ... c. ... d. ... (newline or multi-space safe)
+        { style: 'alpha', re: /(?:^|\n|\s{2,})[aA]\.\s+([\s\S]*?)(?:\n|\s+)[bB]\.\s+([\s\S]*?)(?:\n|\s+)[cC]\.\s+([\s\S]*?)(?:\n|\s+)[dD]\.\s+([\s\S]*)$/ },
+        // 5. (1) ... (2) ... (3) ... (4) ...  (NEET / JEE / NTA)
+        { style: 'num', re: /(?:^|\s)\(\s*1\s*\)\s*([\s\S]*?)(?:\s|\n)\(\s*2\s*\)\s*([\s\S]*?)(?:\s|\n)\(\s*3\s*\)\s*([\s\S]*?)(?:\s|\n)\(\s*4\s*\)\s*([\s\S]*)$/ },
+        // 6. [1] ... [2] ... [3] ... [4] ...
+        { style: 'num', re: /(?:^|\s)\[\s*1\s*\]\s*([\s\S]*?)(?:\s|\n)\[\s*2\s*\]\s*([\s\S]*?)(?:\s|\n)\[\s*3\s*\]\s*([\s\S]*?)(?:\s|\n)\[\s*4\s*\]\s*([\s\S]*)$/ },
+        // 7. 1) ... 2) ... 3) ... 4) ... (NEET / JEE)
+        { style: 'num', re: /(?:^|\n)\s*1\)\s*([\s\S]*?)(?:\s|\n)2\)\s*([\s\S]*?)(?:\s|\n)3\)\s*([\s\S]*?)(?:\s|\n)4\)\s*([\s\S]*)$/ },
+        // 8. (i) ... (ii) ... (iii) ... (iv) ... (ISC / CBSE)
+        { style: 'alpha', re: /(?:^|\s)\(\s*i\s*\)\s*([\s\S]*?)(?:\s|\n)\(\s*ii\s*\)\s*([\s\S]*?)(?:\s|\n)\(\s*iii\s*\)\s*([\s\S]*?)(?:\s|\n)\(\s*iv\s*\)\s*([\s\S]*)$/i }
+      ];
+
+      for (const p of patterns) {
+        const m = block.match(p.re);
+        if (m) return { match: m, style: p.style };
+      }
+      return null;
+    }
+
+    function parseMcqText(rawText, sourceLabel) {
+      const cleanedNoise = rawText
+        .replace(/\r/g, '\n')
+        .replace(/^\s*page\s+\d+\s*(?:of\s+\d+)?\s*$/gim, '')
+        .replace(/https?:\/\/\S+/gi, '')
+        .trim();
+
+      const { bodyText, keyMap } = splitQuestionsAndAnswerKey(cleanedNoise);
+
+      // Detect question starts across all exam boards:
+      // "1.", "1)", "Q.1", "Q1.", "Q 1:", "Question 1:", "[1]"
+      const qRegex = /(?:^|\n)\s*(?:Q(?:uestion)?\.?\s*)?(\d{1,4})\s*[.):]\s+/gi;
+      let qMatches = [...bodyText.matchAll(qRegex)];
+
+      // Fallback for single-line pasted MCQs (e.g. "1. Q? (a) ... 2. Q? (a) ...")
+      if (qMatches.length < 2) {
+        const inlineQRegex = /(?:^|\s)(?:Q(?:uestion)?\.?\s*)?(\d{1,4})\s*[.)]\s+(?=[^0-9])/gi;
+        const inlineMatches = [...bodyText.matchAll(inlineQRegex)];
+        if (inlineMatches.length > qMatches.length) qMatches = inlineMatches;
+      }
+
       const parsed = [];
+      let alphaCount = 0;
+      let numCount = 0;
+
       for (let i = 0; i < qMatches.length; i++) {
         const qNum = parseInt(qMatches[i][1], 10);
+        if (qNum <= 0 || qNum > 5000) continue;
+
         const start = qMatches[i].index + qMatches[i][0].length;
         const end = i + 1 < qMatches.length ? qMatches[i + 1].index : bodyText.length;
         const block = bodyText.slice(start, end).trim();
 
-        let optMatch = block.match(/\([aA]\)\s*(.*?)\s*\([bB]\)\s*(.*?)\s*\([cC]\)\s*(.*?)\s*\([dD]\)\s*(.*)$/);
-        if (!optMatch) {
-          optMatch = block.match(/(?:^|\s)[aA][.)]\s*(.*?)\s+[bB][.)]\s*(.*?)\s+[cC][.)]\s*(.*?)\s+[dD][.)]\s*(.*)$/);
-        }
-        if (!optMatch) continue;
+        const optResult = extractOptionsFromBlock(block);
+        if (!optResult) continue;
+        const optMatch = optResult.match;
+        if (optResult.style === 'num') numCount++;
+        else alphaCount++;
 
-        const qText = block.slice(0, optMatch.index).trim();
+        const qText = block.slice(0, optMatch.index).replace(/\s+/g, ' ').trim();
+        const optA = optMatch[1].replace(/\s+/g, ' ').trim();
+        const optB = optMatch[2].replace(/\s+/g, ' ').trim();
+        const optC = optMatch[3].replace(/\s+/g, ' ').trim();
         let optD = optMatch[4].trim();
-        let inlineAns = null;
-        const inlineAnsMatch = optD.match(/(?:Ans(?:wer)?\s*[:\-]\s*\(?([A-Da-d])\)?)$/i);
-        if (inlineAnsMatch) {
-          inlineAns = inlineAnsMatch[1].toUpperCase();
-          optD = optD.slice(0, inlineAnsMatch.index).trim();
-        }
 
-        const hasAns = Boolean(inlineAns || ansMap[qNum]);
-        const ansLetter = inlineAns || ansMap[qNum] || 'A';
-        const ansIdx = Math.max(0, Math.min(3, ['A', 'B', 'C', 'D'].indexOf(ansLetter)));
-        if (qText && optMatch[1].trim() && optMatch[2].trim()) {
+        // Extract inline answer + optional explanation from the tail of Option D
+        let inlineAnsIdx = -1;
+        let explanation = '';
+        const inlineAnsRegex = /(?:\n|\s|^)(?:correct\s*(?:option|answer)|ans(?:wer)?|right\s*answer|key|sol(?:ution)?|उत्तर)\.?\s*(?:is\s*)?[:\-–—=>→]?\s*(?:option\s*)?[\[(]?\s*([A-Da-d1-4]|iv|iii|ii|i)\s*[\])]?(?:[\s.\-–—:]+([\s\S]*))?$/i;
+        const inlineAnsAltRegex = /(?:\n|\s|^)(?:option\s*)?[\[(]?\s*([A-Da-d1-4]|iv|iii|ii|i)\s*[\])]?\s+is\s+(?:the\s+)?(?:correct|right)(?:\s+(?:option|answer))?\.?\s*([\s\S]*)$/i;
+        const inlineMatch = optD.match(inlineAnsRegex) || optD.match(inlineAnsAltRegex);
+        if (inlineMatch) {
+          const idx = tokenToOptionIndex(inlineMatch[1]);
+          if (idx >= 0) {
+            inlineAnsIdx = idx;
+            explanation = (inlineMatch[2] || '').replace(/\s+/g, ' ').trim();
+            optD = optD.slice(0, inlineMatch.index).trim();
+          }
+        }
+        optD = optD.replace(/\s+/g, ' ').trim();
+
+        // Priority: external uploaded key > inline answer > single-PDF end key
+        const extAns = externalAnswerKeyMap && externalAnswerKeyMap[qNum] !== undefined ? externalAnswerKeyMap[qNum] : -1;
+        const keyAns = keyMap[qNum] !== undefined ? keyMap[qNum] : -1;
+        const finalAns = extAns >= 0 ? extAns : (inlineAnsIdx >= 0 ? inlineAnsIdx : keyAns);
+        const hasAns = finalAns >= 0;
+
+        if (qText && optA && optB) {
           parsed.push({
             id: parsed.length + 1,
+            origNum: qNum,
             section: sourceLabel,
             q: qText,
-            opts: [optMatch[1].trim(), optMatch[2].trim(), optMatch[3].trim(), optD],
-            ans: ansIdx,
-            hasAns
+            opts: [optA, optB, optC, optD],
+            ans: hasAns ? finalAns : 0,
+            hasAns,
+            exp: explanation
           });
         }
       }
-      return parsed;
+
+      detectedOptionStyle = numCount > alphaCount ? 'num' : 'alpha';
+
+      // Re-pass if single-PDF answer key was found using numeric tokens (1-4) inside the body
+      if (Object.keys(keyMap).length === 0 && parsed.length > 0 && !externalAnswerKeyMap) {
+        const tailFallback = parseAnswerKeyMap(cleanedNoise.slice(Math.floor(cleanedNoise.length * 0.65)), detectedOptionStyle === 'num');
+        let patched = 0;
+        for (const q of parsed) {
+          if (!q.hasAns && tailFallback[q.origNum] !== undefined) {
+            q.ans = tailFallback[q.origNum];
+            q.hasAns = true;
+            patched++;
+          }
+        }
+        if (patched > 0) keyMap.__patched = patched;
+      }
+
+      return { questions: parsed, internalKeyCount: Object.keys(keyMap).filter(k => k !== '__patched').length };
     }
 
-    function applyLoadedBank(questions, label, hasKey = true) {
-      ACTIVE_BANK = questions;
-      currentHasAnswerKey = hasKey;
-      currentBankName = `${label} (${questions.length} MCQs)`;
-      bankSourceBadge.textContent = currentBankName;
-      pdfStatusText.textContent = `Loaded ${questions.length} questions from "${label}".`;
-      pdfErrorBox.classList.add('hidden');
-      if (!hasKey) {
-        noKeyNoticeBox.textContent = 'No answer key detected in this file — running in Self-Check Practice Mode (selections recorded without negative marking).';
+    function updateAnswerKeyStatusUI() {
+      const total = ACTIVE_BANK.length;
+      const matched = ACTIVE_BANK.filter(q => q.hasAns).length;
+
+      if (externalAnswerKeyMap && Object.keys(externalAnswerKeyMap).length > 0) {
+        clearKeyBtn.classList.remove('hidden');
+        keyStatusBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+        keyStatusBadge.textContent = `External Key Applied (${matched}/${total} matched)`;
+        keyStatusText.textContent = `Source: ${externalAnswerKeySource}. ${Object.keys(externalAnswerKeyMap).length} answer entries loaded.`;
+      } else if (matched === total && total > 0) {
+        clearKeyBtn.classList.add('hidden');
+        keyStatusBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30';
+        keyStatusBadge.textContent = `Auto-Detected Key (${matched}/${total})`;
+        keyStatusText.textContent = 'All answers detected automatically. You can still upload a separate key to override.';
+      } else if (matched > 0) {
+        clearKeyBtn.classList.add('hidden');
+        keyStatusBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40';
+        keyStatusBadge.textContent = `Partial Key (${matched}/${total} matched)`;
+        keyStatusText.textContent = 'Upload or paste a separate Answer Key file to fill in missing answers.';
+      } else {
+        clearKeyBtn.classList.add('hidden');
+        keyStatusBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-200 border border-rose-400/35';
+        keyStatusBadge.textContent = 'No Answer Key Detected';
+        keyStatusText.textContent = 'Upload or paste a separate Answer Key PDF/TXT here, or run in Self-Check Mode.';
+      }
+
+      if (matched === 0 && total > 0) {
+        noKeyNoticeBox.textContent = 'No answer key detected yet — upload or paste a separate Answer Key in Box 2 above to enable auto-grading, or start now in Self-Check Practice Mode (no negative marking).';
+        noKeyNoticeBox.classList.remove('hidden');
+      } else if (matched > 0 && matched < total) {
+        noKeyNoticeBox.textContent = `Answer key matched ${matched} out of ${total} questions. Unmatched questions will be skipped from negative marking unless you upload a complete key.`;
         noKeyNoticeBox.classList.remove('hidden');
       } else {
         noKeyNoticeBox.classList.add('hidden');
       }
+    }
+
+    function applyExternalKeyToActiveBank(keyMap, sourceName) {
+      externalAnswerKeyMap = keyMap;
+      externalAnswerKeySource = sourceName;
+      let matched = 0;
+
+      for (let i = 0; i < ACTIVE_BANK.length; i++) {
+        const q = ACTIVE_BANK[i];
+        const byOrig = q.origNum !== undefined ? keyMap[q.origNum] : undefined;
+        const bySeq = keyMap[i + 1];
+        if (byOrig !== undefined) {
+          q.ans = byOrig;
+          q.hasAns = true;
+          matched++;
+        } else if (bySeq !== undefined) {
+          q.ans = bySeq;
+          q.hasAns = true;
+          matched++;
+        }
+      }
+
+      currentHasAnswerKey = matched > 0 || ACTIVE_BANK.some(q => q.hasAns);
+      updateAnswerKeyStatusUI();
+      return matched;
+    }
+
+    function applyLoadedBank(questions, label) {
+      ACTIVE_BANK = questions.map((q, idx) => ({ ...q, id: idx + 1, origNum: q.origNum || (idx + 1) }));
+      // If an external key was already uploaded before the paper, apply it now
+      if (externalAnswerKeyMap && Object.keys(externalAnswerKeyMap).length > 0) {
+        applyExternalKeyToActiveBank(externalAnswerKeyMap, externalAnswerKeySource);
+      }
+      currentHasAnswerKey = ACTIVE_BANK.some(q => q.hasAns);
+      currentBankName = `${label} (${ACTIVE_BANK.length} MCQs)`;
+      bankSourceBadge.textContent = currentBankName;
+      pdfStatusText.textContent = `Loaded ${ACTIVE_BANK.length} questions from "${label}".`;
+      pdfErrorBox.classList.add('hidden');
+      updateAnswerKeyStatusUI();
       resetDemoBtn.classList.remove('hidden');
       renderPresets();
       rangeFromInput.value = '1';
-      rangeToInput.value = String(Math.min(50, questions.length));
+      rangeToInput.value = String(Math.min(50, ACTIVE_BANK.length));
       syncRangeUI();
     }
 
+    // Separate Answer Key Upload Handler
+    async function handleKeyFile(file) {
+      if (!file) return;
+      keyErrorBox.classList.add('hidden');
+      keyStatusText.textContent = `Reading key "${file.name}"...`;
+
+      try {
+        const txt = await readUploadedDocument(file, (p, n) => {
+          keyStatusText.textContent = `Reading key page ${p} of ${n}...`;
+        });
+        const parsedKey = parseAnswerKeyMap(txt, detectedOptionStyle === 'num' || true, true);
+        const count = Object.keys(parsedKey).length;
+        if (count === 0) {
+          throw new Error('Could not detect any answers in this file. Supported formats: "1. (a)", "1-B", "Q1: C", "1. (2)", or CSV "1,D".');
+        }
+        applyExternalKeyToActiveBank(parsedKey, file.name);
+        const akModal = document.getElementById('answerKeyPromptModal');
+        if (akModal) akModal.classList.add('hidden');
+      } catch (err) {
+        keyErrorBox.textContent = err.message || 'Failed to read answer key file.';
+        keyErrorBox.classList.remove('hidden');
+        updateAnswerKeyStatusUI();
+      } finally {
+        keyUploadInput.value = '';
+      }
+    }
+
+    keyUploadInput.addEventListener('change', (e) => handleKeyFile(e.target.files && e.target.files[0]));
+    keyDropZone.addEventListener('dragover', (e) => { e.preventDefault(); keyDropZone.classList.add('border-emerald-300'); });
+    keyDropZone.addEventListener('dragleave', () => keyDropZone.classList.remove('border-emerald-300'));
+    keyDropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      keyDropZone.classList.remove('border-emerald-300');
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) handleKeyFile(file);
+    });
+
+    clearKeyBtn.addEventListener('click', () => {
+      externalAnswerKeyMap = null;
+      externalAnswerKeySource = '';
+      keyErrorBox.classList.add('hidden');
+      updateAnswerKeyStatusUI();
+    });
+
+    // Separate Key Paste Modal
+    document.getElementById('openKeyPasteBtn').addEventListener('click', () => {
+      keyModalErrorBox.classList.add('hidden');
+      keyModal.classList.remove('hidden');
+    });
+    const closeKeyModal = () => keyModal.classList.add('hidden');
+    document.getElementById('closeKeyModalBtn').addEventListener('click', closeKeyModal);
+    document.getElementById('cancelKeyModalBtn').addEventListener('click', closeKeyModal);
+    document.getElementById('loadSampleKeyBtn').addEventListener('click', () => {
+      keyModalErrorBox.classList.add('hidden');
+      keyTextarea.value = '1. (b)\n2. (c)\n3. (c)\n4. (a)\n5. (c)';
+    });
+    document.getElementById('applyPastedKeyBtn').addEventListener('click', () => {
+      const txt = keyTextarea.value.trim();
+      const parsedKey = parseAnswerKeyMap(txt, detectedOptionStyle === 'num' || true, true);
+      if (Object.keys(parsedKey).length === 0) {
+        keyModalErrorBox.textContent = 'No valid answers detected. Use formats like "1. A", "1-B", "Q1: (c)", or "1. (2)".';
+        keyModalErrorBox.classList.remove('hidden');
+        return;
+      }
+      applyExternalKeyToActiveBank(parsedKey, 'Pasted Answer Key');
+      closeKeyModal();
+    });
+
+    // ==================== FACT-BASED PDF GENERATOR ====================
     function generateMcqsFromFacts(rawText, sourceLabel) {
       const normalized = rawText.replace(/\r/g, '\n').replace(/[ \t]+/g, ' ');
       const noiseRegex = /(?:page\s+\d+\s+of\s+\d+|https?:\/\/|www\.|table of contents|all rights reserved|copyright\s+©|\.{4,})/i;
@@ -888,77 +1746,46 @@
 
       const stopWords = new Set(['about','above','after','again','against','because','before','being','below','between','could','during','every','first','found','great','however','important','including','large','might','never','other','should','since','small','state','still','study','system','their','there','these','thing','think','those','three','through','under','using','where','which','while','would','years']);
       const termPool = [];
-      const numberPool = [];
-
       const candidates = [];
+
       for (const sent of rawSegments) {
-        // Pattern 1: "Term: definition"
         const colonMatch = sent.match(/^([A-Z][^:]{2,45}):\s+(.{15,})$/);
         if (colonMatch) {
           const term = colonMatch[1].trim();
           const def = colonMatch[2].trim();
           termPool.push(term);
-          candidates.push({
-            q: `Which term or concept is described as: "${def}"?`,
-            answer: term,
-            isNum: false
-          });
+          candidates.push({ q: `Which term or concept is described as: "${def}"?`, answer: term, isNum: false });
           continue;
         }
-
-        // Pattern 2: "X is/are/refers to/means Y"
         const defMatch = sent.match(/^([A-Z][A-Za-z0-9\s\-()]{2,42}?)\s+(?:is|are|refers to|means|was|were)\s+(.{15,})$/);
         if (defMatch && defMatch[1].split(/\s+/).length <= 6) {
           const subj = defMatch[1].trim();
           const pred = defMatch[2].trim().replace(/[.!?]+$/, '');
           termPool.push(subj);
-          candidates.push({
-            q: `Which of the following ${sent.includes(' are ') || sent.includes(' were ') ? 'are' : 'is'} ${pred}?`,
-            answer: subj,
-            isNum: false
-          });
+          candidates.push({ q: `Which of the following ${sent.includes(' are ') || sent.includes(' were ') ? 'are' : 'is'} ${pred}?`, answer: subj, isNum: false });
           continue;
         }
-
-        // Pattern 3: Numbers/Years/Percentages in sentence
         const numMatch = sent.match(/\b(\d{4}|\d+(?:\.\d+)?%)\b/);
         if (numMatch) {
           const val = numMatch[1];
-          numberPool.push(val);
-          candidates.push({
-            q: `Fill in the blank: "${sent.replace(val, '____')}"`,
-            answer: val,
-            isNum: true
-          });
+          candidates.push({ q: `Fill in the blank: "${sent.replace(val, '____')}"`, answer: val, isNum: true });
           continue;
         }
-
-        // Pattern 4: Capitalized multi-word / key noun phrase inside sentence
         const capMatches = [...sent.matchAll(/\b([A-Z][a-z]{3,}(?:\s+[A-Z][a-z]{2,}){0,2})\b/g)]
           .map(m => m[1])
           .filter(w => !sent.startsWith(w) && !stopWords.has(w.toLowerCase()));
         if (capMatches.length > 0) {
           const target = capMatches[0];
           termPool.push(target);
-          candidates.push({
-            q: `Complete the fact: "${sent.replace(target, '____')}"`,
-            answer: target,
-            isNum: false
-          });
+          candidates.push({ q: `Complete the fact: "${sent.replace(target, '____')}"`, answer: target, isNum: false });
           continue;
         }
-
-        // Pattern 5: Longest meaningful word (> 6 chars)
         const words = sent.replace(/[^A-Za-z\s]/g, '').split(/\s+/).filter(w => w.length >= 7 && !stopWords.has(w.toLowerCase()));
         if (words.length > 0) {
           words.sort((a, b) => b.length - a.length);
           const target = words[0];
           termPool.push(target);
-          candidates.push({
-            q: `Complete the statement: "${sent.replace(new RegExp('\\b' + target + '\\b'), '____')}"`,
-            answer: target,
-            isNum: false
-          });
+          candidates.push({ q: `Complete the statement: "${sent.replace(new RegExp('\\b' + target + '\\b'), '____')}"`, answer: target, isNum: false });
         }
       }
 
@@ -971,8 +1798,7 @@
         if (cand.isNum) {
           const isPct = cand.answer.endsWith('%');
           const base = parseFloat(cand.answer);
-          const offsets = [-10, -5, -2, -1, 1, 2, 5, 10];
-          for (const off of offsets) {
+          for (const off of [-10, -5, -2, -1, 1, 2, 5, 10]) {
             if (distractors.length >= 3) break;
             const v = Math.max(0, Math.round((base + off) * 100) / 100);
             const str = isPct ? `${v}%` : String(v);
@@ -1002,12 +1828,16 @@
         }
         mcqs.push({
           id: mcqs.length + 1,
+          origNum: mcqs.length + 1,
           section: `${sourceLabel} (Facts)`,
           q: cand.q,
           opts,
-          ans: opts.indexOf(cand.answer)
+          ans: opts.indexOf(cand.answer),
+          hasAns: true,
+          exp: ''
         });
       }
+      detectedOptionStyle = 'alpha';
       return mcqs;
     }
 
@@ -1016,30 +1846,83 @@
     const pdfTypeModal = document.getElementById('pdfTypeModal');
     const pdfTypeFileName = document.getElementById('pdfTypeFileName');
 
-    function finalizePdfConversion(mode) {
+    const answerKeyPromptModal = document.getElementById('answerKeyPromptModal');
+    const akPromptFileName = document.getElementById('akPromptFileName');
+    const akSeparateChooser = document.getElementById('akSeparateChooser');
+
+    function finalizePdfConversion(mode, keyExpectation = 'auto') {
       pdfTypeModal.classList.add('hidden');
-      const label = pendingPdfName.replace(/\.pdf$/i, '');
-      const extracted = mode === 'fact'
-        ? generateMcqsFromFacts(pendingPdfText, label)
-        : parseMcqText(pendingPdfText, label);
+      const label = pendingPdfName.replace(/\.(pdf|txt)$/i, '');
+      let extracted;
+
+      if (mode === 'fact') {
+        extracted = generateMcqsFromFacts(pendingPdfText, label);
+      } else {
+        extracted = parseMcqText(pendingPdfText, label).questions;
+        if (keyExpectation === 'separate' || keyExpectation === 'none') {
+          // If user told us no key is inside the PDF, keep only external key if already uploaded
+          extracted.forEach((q, idx) => {
+            if (externalAnswerKeyMap && (externalAnswerKeyMap[q.origNum] !== undefined || externalAnswerKeyMap[idx + 1] !== undefined)) {
+              q.ans = externalAnswerKeyMap[q.origNum] !== undefined ? externalAnswerKeyMap[q.origNum] : externalAnswerKeyMap[idx + 1];
+              q.hasAns = true;
+            } else {
+              q.hasAns = false;
+              q.ans = 0;
+            }
+          });
+        }
+      }
 
       if (extracted.length === 0) {
+        answerKeyPromptModal.classList.add('hidden');
         pdfErrorBox.textContent = mode === 'fact'
-          ? 'Could not extract enough factual sentences from this PDF to build 4-option MCQs.'
-          : 'Could not detect numbered MCQs with (a)–(d) options. Try uploading again and selecting "Fact-Based PDF".';
+          ? 'Could not extract enough factual sentences from this file to build 4-option MCQs.'
+          : 'Could not detect numbered MCQs with (a)–(d), a)–d), (1)–(4), or (i)–(iv) options. Try selecting "Fact-Based PDF" or using Paste Text.';
         pdfErrorBox.classList.remove('hidden');
-        pdfStatusText.textContent = 'Drag & drop any MCQ or Fact-Based PDF here, click Upload PDF, or paste text.';
+        pdfStatusText.textContent = 'Drag & drop any MCQ or Fact-Based PDF here, or click Upload Question PDF.';
         return;
       }
-      const hasKey = mode === 'fact' ? true : extracted.some(q => q.hasAns);
-      applyLoadedBank(extracted, `${pendingPdfName} (${mode === 'fact' ? 'Fact-Based' : 'MCQ-Based'})`, hasKey);
+
+      applyLoadedBank(extracted, `${pendingPdfName} (${mode === 'fact' ? 'Fact-Based' : 'MCQ-Based'})`);
+
+      if (keyExpectation === 'separate') {
+        // Keep modal open on the inline upload/paste step so user can attach the separate key immediately
+        akSeparateChooser.classList.remove('hidden');
+        keyDropZone.classList.add('ring-2', 'ring-emerald-400');
+        setTimeout(() => keyDropZone.classList.remove('ring-2', 'ring-emerald-400'), 3500);
+        if (window.lucide) lucide.createIcons();
+      } else {
+        answerKeyPromptModal.classList.add('hidden');
+        if (keyExpectation === 'attached' && extracted.filter(q => q.hasAns).length === 0) {
+          noKeyNoticeBox.textContent = 'We scanned the entire PDF for any answer key format (tables, rows, columns, inline, numeric, Roman, or solutions) but found 0 matches. Please upload or paste the Answer Key separately in Box 2.';
+          noKeyNoticeBox.classList.remove('hidden');
+          keyDropZone.classList.add('ring-2', 'ring-amber-400');
+          setTimeout(() => keyDropZone.classList.remove('ring-2', 'ring-amber-400'), 4000);
+        }
+      }
     }
 
-    document.getElementById('chooseMcqPdfBtn').addEventListener('click', () => finalizePdfConversion('mcq'));
-    document.getElementById('chooseFactPdfBtn').addEventListener('click', () => finalizePdfConversion('fact'));
+    document.getElementById('chooseMcqPdfBtn').addEventListener('click', () => {
+      pdfTypeModal.classList.add('hidden');
+      akPromptFileName.textContent = `File: ${pendingPdfName}`;
+      akSeparateChooser.classList.add('hidden');
+      answerKeyPromptModal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    });
+    document.getElementById('chooseFactPdfBtn').addEventListener('click', () => finalizePdfConversion('fact', 'auto'));
+    document.getElementById('akYesAttachedBtn').addEventListener('click', () => finalizePdfConversion('mcq', 'attached'));
+    document.getElementById('akNoUploadSeparateBtn').addEventListener('click', () => finalizePdfConversion('mcq', 'separate'));
+    document.getElementById('akSkipSelfCheckBtn').addEventListener('click', () => finalizePdfConversion('mcq', 'none'));
+    document.getElementById('closeAkPromptBtn').addEventListener('click', () => answerKeyPromptModal.classList.add('hidden'));
+    document.getElementById('akModalDoneLaterBtn').addEventListener('click', () => answerKeyPromptModal.classList.add('hidden'));
+    document.getElementById('akModalPasteBtn').addEventListener('click', () => {
+      answerKeyPromptModal.classList.add('hidden');
+      keyModalErrorBox.classList.add('hidden');
+      keyModal.classList.remove('hidden');
+    });
     document.getElementById('closePdfTypeBtn').addEventListener('click', () => {
       pdfTypeModal.classList.add('hidden');
-      pdfStatusText.textContent = 'Drag & drop any MCQ or Fact-Based PDF here, click Upload PDF, or paste text.';
+      pdfStatusText.textContent = 'Drag & drop any MCQ or Fact-Based PDF here, or click Upload Question PDF.';
     });
 
     async function handlePdfFile(file) {
@@ -1048,17 +1931,9 @@
       pdfStatusText.textContent = `Reading "${file.name}"...`;
 
       try {
-        if (!window.pdfjsLib) throw new Error('PDF reader library is still loading. Please try again in a moment.');
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        const buf = await file.arrayBuffer();
-        const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
-        let fullText = '';
-        for (let p = 1; p <= pdf.numPages; p++) {
-          pdfStatusText.textContent = `Extracting page ${p} of ${pdf.numPages}...`;
-          const page = await pdf.getPage(p);
-          const content = await page.getTextContent();
-          fullText += '\n' + content.items.map(it => it.str).join(' ');
-        }
+        const fullText = await readUploadedDocument(file, (p, n) => {
+          pdfStatusText.textContent = `Extracting page ${p} of ${n}...`;
+        });
 
         if (fullText.trim().length < 40) {
           throw new Error('This PDF has no selectable text layer (scanned image PDF). Try a text-based PDF or use Paste Text.');
@@ -1070,9 +1945,9 @@
         pdfTypeModal.classList.remove('hidden');
         if (window.lucide) lucide.createIcons();
       } catch (err) {
-        pdfErrorBox.textContent = err.message || 'Failed to parse PDF.';
+        pdfErrorBox.textContent = err.message || 'Failed to parse file.';
         pdfErrorBox.classList.remove('hidden');
-        pdfStatusText.textContent = 'Drag & drop any MCQ or Fact-Based PDF here, click Upload PDF, or paste text.';
+        pdfStatusText.textContent = 'Drag & drop any MCQ or Fact-Based PDF here, or click Upload Question PDF.';
       } finally {
         pdfUploadInput.value = '';
       }
@@ -1089,21 +1964,25 @@
     });
 
     resetDemoBtn.addEventListener('click', () => {
-      ACTIVE_BANK = [...SAMPLE_DEMO_QUESTIONS];
+      ACTIVE_BANK = SAMPLE_DEMO_QUESTIONS.map(q => ({ ...q }));
+      externalAnswerKeyMap = null;
+      externalAnswerKeySource = '';
+      detectedOptionStyle = 'alpha';
       currentHasAnswerKey = true;
       currentBankName = 'Sample Demo (5 MCQs)';
       bankSourceBadge.textContent = currentBankName;
-      pdfStatusText.textContent = 'Drag & drop any MCQ or Fact-Based PDF here, click Upload PDF, or paste text.';
+      pdfStatusText.textContent = 'Drag & drop any MCQ or Fact-Based PDF here. Works with (a)–(d), a)–d), A.–D., (1)–(4), and (i)–(iv) formats.';
       pdfErrorBox.classList.add('hidden');
-      noKeyNoticeBox.classList.add('hidden');
+      keyErrorBox.classList.add('hidden');
       resetDemoBtn.classList.add('hidden');
+      updateAnswerKeyStatusUI();
       renderPresets();
       rangeFromInput.value = '1';
       rangeToInput.value = String(SAMPLE_DEMO_QUESTIONS.length);
       syncRangeUI();
     });
 
-    // Paste Text Modal
+    // Paste Question Text Modal
     document.getElementById('openPasteBtn').addEventListener('click', () => {
       pasteErrorBox.classList.add('hidden');
       pasteModal.classList.remove('hidden');
@@ -1126,10 +2005,10 @@
         ? 'py-2 px-3 rounded-xl text-xs font-bold border-2 border-emerald-500 bg-emerald-500/20 text-white transition'
         : 'py-2 px-3 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-500 transition';
       pasteHintText.innerHTML = isMcq
-        ? 'Paste numbered questions with <code>(a) (b) (c) (d)</code> options and optional <code>Ans: B</code> or an Answer Key section at the end.'
+        ? 'Paste numbered questions with <code>(a)–(d)</code>, <code>a)–d)</code>, <code>A.–D.</code>, <code>(1)–(4)</code> (NEET/JEE), or <code>(i)–(iv)</code> options and optional inline answers or an Answer Key section.'
         : 'Paste factual study notes, definitions, or bullet points. The tool will automatically generate 4-option MCQs from your facts.';
       pasteTextarea.placeholder = isMcq
-        ? '1. What is 2 + 2? (a) 3 (b) 4 (c) 5 (d) 6 Ans: B'
+        ? '1. Which SI unit measures electric current? (1) Volt (2) Ampere (3) Ohm (4) Watt Ans: (2)'
         : 'Inflation is a sustained increase in the general price level. The Goods and Services Tax was introduced in 2017.';
     }
     pasteModeMcq.addEventListener('click', () => setPasteMode('mcq'));
@@ -1139,16 +2018,15 @@
       const txt = pasteTextarea.value.trim();
       const extracted = pasteMode === 'fact'
         ? generateMcqsFromFacts(txt, 'Pasted Notes')
-        : parseMcqText(txt, 'Pasted Quiz');
+        : parseMcqText(txt, 'Pasted Quiz').questions;
       if (extracted.length === 0) {
         pasteErrorBox.textContent = pasteMode === 'fact'
           ? 'Could not extract enough factual sentences. Try pasting full sentences or definitions.'
-          : 'No valid MCQs detected. Ensure questions are numbered (1., 2.) with (a) (b) (c) (d) options.';
+          : 'No valid MCQs detected. Ensure questions are numbered (1., Q1:, etc.) with 4 options.';
         pasteErrorBox.classList.remove('hidden');
         return;
       }
-      const hasKey = pasteMode === 'fact' ? true : extracted.some(q => q.hasAns);
-      applyLoadedBank(extracted, pasteMode === 'fact' ? 'Pasted Notes (Fact-Based)' : 'Pasted Text (MCQ-Based)', hasKey);
+      applyLoadedBank(extracted, pasteMode === 'fact' ? 'Pasted Notes (Fact-Based)' : 'Pasted Text (MCQ-Based)');
       closePaste();
     });
 
@@ -1163,11 +2041,137 @@
         ].join('\n');
       } else {
         pasteTextarea.value = [
-          '1. Which planet is closest to the Sun? (a) Venus (b) Mercury (c) Mars (d) Earth Ans: B',
-          '2. What is the chemical symbol for Gold? (a) Gd (b) Ag (c) Au (d) Go Ans: C',
-          '3. Which gas is most abundant in Earth atmosphere? (a) Oxygen (b) Nitrogen (c) Carbon Dioxide (d) Argon Ans: B'
+          '1. Which planet is closest to the Sun? (1) Venus (2) Mercury (3) Mars (4) Earth',
+          '2. What is the chemical symbol for Gold? (1) Gd (2) Ag (3) Au (4) Go',
+          '3. Which gas is most abundant in Earth atmosphere? (1) Oxygen (2) Nitrogen (3) Carbon Dioxide (4) Argon',
+          '',
+          'Answer Key:',
+          '1. (2)  2. (3)  3. (2)'
         ].join('\n');
       }
+    });
+
+    // ==================== ANSWER KEY MAPPING INSPECTOR ====================
+    const keyMapModal = document.getElementById('keyMapModal');
+    const keyMapList = document.getElementById('keyMapList');
+    const keyMapSummaryBadge = document.getElementById('keyMapSummaryBadge');
+    const keyMapSearchInput = document.getElementById('keyMapSearchInput');
+    let keyMapFilter = 'all';
+
+    function updateKeyMapFilterButtons() {
+      document.querySelectorAll('.keymap-filter-btn').forEach(btn => {
+        const active = btn.dataset.mapfilter === keyMapFilter;
+        btn.classList.toggle('bg-indigo-600', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-300', !active);
+      });
+    }
+
+    function renderKeyMapList() {
+      const total = ACTIVE_BANK.length;
+      const matched = ACTIVE_BANK.filter(q => q.hasAns).length;
+      const missing = total - matched;
+      const labels = getActiveOptionLabels();
+      const query = (keyMapSearchInput.value || '').trim().toLowerCase();
+
+      keyMapSummaryBadge.textContent = `${matched} / ${total} Matched${missing > 0 ? ` • ${missing} Missing` : ''}`;
+      keyMapSummaryBadge.className = missing === 0 && total > 0
+        ? 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30'
+        : matched > 0
+          ? 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40'
+          : 'text-xs font-bold px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-200 border border-rose-400/35';
+
+      const rows = ACTIVE_BANK.filter(q => {
+        if (keyMapFilter === 'matched' && !q.hasAns) return false;
+        if (keyMapFilter === 'missing' && q.hasAns) return false;
+        if (query) {
+          const hay = `${q.id} ${q.origNum || ''} ${q.q} ${q.opts.join(' ')}`.toLowerCase();
+          return hay.includes(query);
+        }
+        return true;
+      });
+
+      if (rows.length === 0) {
+        keyMapList.innerHTML = '<div class="text-sm text-slate-400 text-center py-8">No questions match this filter.</div>';
+        return;
+      }
+
+      keyMapList.innerHTML = rows.map(q => {
+        const paperTag = q.origNum && q.origNum !== q.id ? ` <span class="text-slate-400 font-normal">(Paper #${q.origNum})</span>` : '';
+        const statusBadge = q.hasAns
+          ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Ans: (${labels[q.ans]})</span>`
+          : `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">Missing</span>`;
+        const ansPreview = q.hasAns && q.opts[q.ans] !== undefined
+          ? `<div class="text-[11px] text-emerald-200/90 mt-1 truncate">Attached: <span class="font-semibold">(${labels[q.ans]}) ${escapeHtml(q.opts[q.ans])}</span></div>`
+          : `<div class="text-[11px] text-amber-200/80 mt-1">No answer attached — choose an option below to assign one.</div>`;
+
+        const quickBtns = [0, 1, 2, 3].map(idx => {
+          const selected = q.hasAns && q.ans === idx;
+          const cls = selected
+            ? 'bg-emerald-600 text-white border-emerald-400 shadow'
+            : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-600';
+          return `<button type="button" data-qid="${q.id}" data-opt="${idx}" class="keymap-set-btn w-8 h-7 rounded-lg text-xs font-bold border transition ${cls}">${labels[idx]}</button>`;
+        }).join('');
+
+        return `
+          <div class="p-3.5 rounded-2xl bg-slate-900/65 border border-slate-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap mb-1">
+                <span class="text-xs font-bold text-indigo-300">Q#${q.id}${paperTag}</span>
+                ${statusBadge}
+              </div>
+              <p class="text-xs text-slate-100 leading-snug line-clamp-2">${escapeHtml(q.q)}</p>
+              ${ansPreview}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${quickBtns}
+              <button type="button" data-qid="${q.id}" data-opt="-1" title="Clear answer"
+                class="keymap-set-btn px-2 h-7 rounded-lg text-[10px] font-semibold bg-slate-800/80 hover:bg-rose-500/20 text-slate-400 hover:text-rose-200 border border-slate-700 transition">
+                Clear
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      keyMapList.querySelectorAll('.keymap-set-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qId = parseInt(btn.dataset.qid, 10);
+          const optIdx = parseInt(btn.dataset.opt, 10);
+          const target = ACTIVE_BANK.find(x => x.id === qId);
+          if (!target) return;
+          if (optIdx === -1) {
+            target.hasAns = false;
+            target.ans = 0;
+          } else {
+            target.ans = optIdx;
+            target.hasAns = true;
+          }
+          currentHasAnswerKey = ACTIVE_BANK.some(q => q.hasAns);
+          updateAnswerKeyStatusUI();
+          renderKeyMapList();
+        });
+      });
+    }
+
+    document.getElementById('viewKeyMapBtn').addEventListener('click', () => {
+      keyMapFilter = 'all';
+      keyMapSearchInput.value = '';
+      updateKeyMapFilterButtons();
+      renderKeyMapList();
+      keyMapModal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    });
+    const closeKeyMap = () => keyMapModal.classList.add('hidden');
+    document.getElementById('closeKeyMapBtn').addEventListener('click', closeKeyMap);
+    document.getElementById('doneKeyMapBtn').addEventListener('click', closeKeyMap);
+    keyMapSearchInput.addEventListener('input', renderKeyMapList);
+    document.querySelectorAll('.keymap-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        keyMapFilter = btn.dataset.mapfilter;
+        updateKeyMapFilterButtons();
+        renderKeyMapList();
+      });
     });
 
     // Guide Modal
@@ -1228,6 +2232,7 @@
 
     function startGame(customQuestions = null) {
       initAudio();
+      updateMarkingUI();
       activeDeck = buildDeck(customQuestions);
       currentIdx = 0;
       score = 0;
@@ -1260,7 +2265,7 @@
       clearTimer();
       if (!preserveRemaining) {
         if (perQuestionTime[currentIdx] === null) {
-          perQuestionTime[currentIdx] = BASE_SECONDS_PER_Q + carriedTime;
+          perQuestionTime[currentIdx] = baseSecondsPerQ + carriedTime;
           if (carriedTime > 0) {
             bankedBadge.textContent = `+${carriedTime}s carried over`;
             bankedBadge.classList.remove('hidden');
@@ -1281,6 +2286,7 @@
         timeLeft--;
         perQuestionTime[currentIdx] = timeLeft;
         updateTimerUI();
+        if (timeLeft % 5 === 0) saveActiveSession();
         if (timeLeft <= 0) {
           clearTimer();
           handleTimeout();
@@ -1339,6 +2345,7 @@
     function renderQuestion() {
       const rec = history[currentIdx];
       const item = rec.qObj;
+      const labels = getActiveOptionLabels();
       answered = rec.attempted;
 
       hudProgress.textContent = `${currentIdx + 1} / ${activeDeck.length}`;
@@ -1347,7 +2354,8 @@
       progressBar.style.width = `${((currentIdx + 1) / activeDeck.length) * 100}%`;
 
       qSectionBadge.textContent = item.section;
-      qNumberBadge.textContent = `Q#${item.id}`;
+      qBoardBadge.textContent = `${currentBoardLabel} (+${marksCorrect}${marksWrong > 0 ? ` / -${marksWrong}` : ''})`;
+      qNumberBadge.textContent = item.origNum && item.origNum !== item.id ? `Q#${item.id} (Paper #${item.origNum})` : `Q#${item.id}`;
       questionText.textContent = item.q;
 
       isPaused = false;
@@ -1370,13 +2378,21 @@
         btn.dataset.idx = idx;
         btn.className = 'option-btn w-full text-left p-4 rounded-2xl bg-slate-900/60 hover:bg-slate-800/80 border border-slate-700/70 hover:border-indigo-400/60 transition flex items-start gap-3.5 group';
         btn.innerHTML = `
-          <span class="opt-letter shrink-0 w-7 h-7 rounded-lg bg-slate-800 group-hover:bg-indigo-600 text-slate-300 group-hover:text-white font-bold text-xs flex items-center justify-center transition">${LETTERS[idx]}</span>
-          <span class="text-sm sm:text-base text-slate-100 leading-snug pt-0.5">${optText}</span>
+          <span class="opt-letter shrink-0 w-7 h-7 rounded-lg bg-slate-800 group-hover:bg-indigo-600 text-slate-300 group-hover:text-white font-bold text-xs flex items-center justify-center transition">${labels[idx]}</span>
+          <span class="text-sm sm:text-base text-slate-100 leading-snug pt-0.5">${escapeHtml(optText)}</span>
         `;
         if (answered) {
           btn.disabled = true;
           const badge = btn.querySelector('.opt-letter');
-          if (idx === item.ans) {
+          const selfCheck = !item.hasAns;
+          if (selfCheck) {
+            if (idx === rec.chosenIdx) {
+              btn.classList.remove('bg-slate-900/60', 'border-slate-700/70');
+              btn.classList.add('bg-indigo-500/25', 'border-indigo-400');
+              badge.classList.remove('bg-slate-800', 'text-slate-300');
+              badge.classList.add('bg-indigo-500', 'text-white');
+            } else btn.classList.add('opacity-50');
+          } else if (idx === item.ans) {
             btn.classList.remove('bg-slate-900/60', 'border-slate-700/70');
             btn.classList.add('bg-emerald-500/20', 'border-emerald-400');
             badge.classList.remove('bg-slate-800', 'text-slate-300');
@@ -1401,7 +2417,13 @@
         clearTimer();
         bankedBadge.classList.add('hidden');
         hudTimer.textContent = rec.timedOut ? '00:00' : 'Done';
-        if (rec.isCorrect) {
+        if (!item.hasAns) {
+          feedbackBanner.className = 'mt-5 p-4 rounded-2xl border border-indigo-500/40 bg-indigo-500/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-pop';
+          feedbackIcon.innerHTML = '<i data-lucide="bookmark-check" class="w-5 h-5 text-indigo-400"></i>';
+          feedbackTitle.textContent = `Recorded: Option (${labels[rec.chosenIdx]})`;
+          feedbackTitle.className = 'font-bold text-sm text-indigo-300';
+          feedbackDetail.textContent = 'Self-Check Mode (no key for this question).';
+        } else if (rec.isCorrect) {
           feedbackBanner.className = 'mt-5 p-4 rounded-2xl border border-emerald-500/40 bg-emerald-500/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-pop';
           feedbackIcon.innerHTML = '<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>';
           feedbackTitle.textContent = `Correct! +${marksCorrect} mark${marksCorrect === 1 ? '' : 's'}`;
@@ -1412,19 +2434,28 @@
           feedbackIcon.innerHTML = '<i data-lucide="alarm-clock-off" class="w-5 h-5 text-amber-400"></i>';
           feedbackTitle.textContent = "Time's Up! (0 marks)";
           feedbackTitle.className = 'font-bold text-sm text-amber-300';
-          feedbackDetail.textContent = `Correct answer: (${LETTERS[item.ans]}) ${item.opts[item.ans]}`;
+          feedbackDetail.textContent = `Correct answer: (${labels[item.ans]}) ${item.opts[item.ans]}`;
         } else {
           feedbackBanner.className = 'mt-5 p-4 rounded-2xl border border-rose-500/40 bg-rose-500/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-pop';
           feedbackIcon.innerHTML = '<i data-lucide="x-circle" class="w-5 h-5 text-rose-400"></i>';
           feedbackTitle.textContent = marksWrong > 0 ? `Incorrect (-${marksWrong} marks)` : 'Incorrect (0 marks)';
           feedbackTitle.className = 'font-bold text-sm text-rose-300';
-          feedbackDetail.textContent = `Correct answer: (${LETTERS[item.ans]}) ${item.opts[item.ans]}`;
+          feedbackDetail.textContent = `Correct answer: (${labels[item.ans]}) ${item.opts[item.ans]}`;
+        }
+        if (item.exp) {
+          feedbackExplanation.textContent = `Note: ${item.exp}`;
+          feedbackExplanation.classList.remove('hidden');
+        } else {
+          feedbackExplanation.classList.add('hidden');
         }
         rolloverNote.textContent = '';
       } else {
         feedbackBanner.classList.add('hidden');
+        feedbackExplanation.classList.add('hidden');
         startTimer();
       }
+      renderQuestionPalette();
+      saveActiveSession();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1454,8 +2485,9 @@
       carriedTime += rem;
 
       const item = activeDeck[currentIdx];
-      const selfCheck = !currentHasAnswerKey;
-      const isCorrect = selfCheck ? true : chosenIdx === item.ans;
+      const labels = getActiveOptionLabels();
+      const selfCheck = !item.hasAns;
+      const isCorrect = selfCheck ? false : chosenIdx === item.ans;
       const buttons = optionsContainer.querySelectorAll('.option-btn');
 
       buttons.forEach((btn, idx) => {
@@ -1489,9 +2521,9 @@
         playTone('lifeline');
         feedbackBanner.className = 'mt-5 p-4 rounded-2xl border border-indigo-500/40 bg-indigo-500/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-pop';
         feedbackIcon.innerHTML = '<i data-lucide="bookmark-check" class="w-5 h-5 text-indigo-400"></i>';
-        feedbackTitle.textContent = `Recorded: Option (${LETTERS[chosenIdx]})`;
+        feedbackTitle.textContent = `Recorded: Option (${labels[chosenIdx]})`;
         feedbackTitle.className = 'font-bold text-sm text-indigo-300';
-        feedbackDetail.textContent = 'Self-Check Mode (no answer key in PDF).';
+        feedbackDetail.textContent = 'Self-Check Mode (no answer key matched for this question).';
       } else if (isCorrect) {
         streak++;
         if (streak > bestStreak) bestStreak = streak;
@@ -1518,7 +2550,14 @@
         feedbackIcon.innerHTML = '<i data-lucide="x-circle" class="w-5 h-5 text-rose-400"></i>';
         feedbackTitle.textContent = marksWrong > 0 ? `Incorrect (-${marksWrong} marks)` : 'Incorrect (0 marks)';
         feedbackTitle.className = 'font-bold text-sm text-rose-300';
-        feedbackDetail.textContent = `Correct answer: (${LETTERS[item.ans]}) ${item.opts[item.ans]}`;
+        feedbackDetail.textContent = `Correct answer: (${labels[item.ans]}) ${item.opts[item.ans]}`;
+      }
+
+      if (item.exp && !selfCheck) {
+        feedbackExplanation.textContent = `Note: ${item.exp}`;
+        feedbackExplanation.classList.remove('hidden');
+      } else {
+        feedbackExplanation.classList.add('hidden');
       }
 
       if (currentIdx < activeDeck.length - 1 && carriedTime > 0) {
@@ -1528,6 +2567,8 @@
       }
 
       history[currentIdx] = { qObj: item, chosenIdx, isCorrect, skipped: false, attempted: true, timedOut: false };
+      renderQuestionPalette();
+      saveActiveSession();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1542,10 +2583,11 @@
       playTone('wrong');
 
       const item = activeDeck[currentIdx];
+      const labels = getActiveOptionLabels();
       const buttons = optionsContainer.querySelectorAll('.option-btn');
       buttons.forEach((btn, idx) => {
         btn.disabled = true;
-        if (idx === item.ans) {
+        if (item.hasAns && idx === item.ans) {
           btn.classList.remove('bg-slate-900/60', 'border-slate-700/70');
           btn.classList.add('bg-emerald-500/20', 'border-emerald-400');
         } else {
@@ -1557,10 +2599,13 @@
       feedbackIcon.innerHTML = '<i data-lucide="alarm-clock-off" class="w-5 h-5 text-amber-400"></i>';
       feedbackTitle.textContent = "Time's Up! (0 marks)";
       feedbackTitle.className = 'font-bold text-sm text-amber-300';
-      feedbackDetail.textContent = `Correct answer: (${LETTERS[item.ans]}) ${item.opts[item.ans]}`;
-      rolloverNote.textContent = 'Next unvisited question starts with 01:00.';
+      feedbackDetail.textContent = item.hasAns ? `Correct answer: (${labels[item.ans]}) ${item.opts[item.ans]}` : 'No answer key matched for this question.';
+      feedbackExplanation.classList.add('hidden');
+      rolloverNote.textContent = `Next unvisited question starts with ${formatMMSS(baseSecondsPerQ)}.`;
 
       history[currentIdx] = { qObj: item, chosenIdx: null, isCorrect: false, skipped: false, attempted: true, timedOut: true };
+      renderQuestionPalette();
+      saveActiveSession();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1597,11 +2642,12 @@
     // Lifelines
     lifeline5050.addEventListener('click', () => {
       if (!lifelines.fifty || answered || isPaused) return;
+      const item = activeDeck[currentIdx];
+      if (!item.hasAns) return;
       lifelines.fifty = false;
       lifeline5050.disabled = true;
       playTone('lifeline');
 
-      const item = activeDeck[currentIdx];
       const wrongIndices = [0, 1, 2, 3].filter(i => i !== item.ans);
       for (let i = wrongIndices.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -1628,7 +2674,7 @@
     submitTestBtn.addEventListener('click', () => {
       const attemptedCount = history.filter(h => h.chosenIdx !== null).length;
       submitModalSummary.textContent = `You have attempted ${attemptedCount} out of ${activeDeck.length} questions.`;
-      submitModalRule.textContent = `Marks are calculated from attempted questions (+${marksCorrect} correct, -${marksWrong} wrong, 0 unattempted) out of ${activeDeck.length * marksCorrect} total marks.`;
+      submitModalRule.textContent = `Marks are calculated from graded attempted questions (+${marksCorrect} correct, -${marksWrong} wrong, 0 unattempted) out of ${formatScore(activeDeck.filter(q => q.hasAns).length * marksCorrect)} total graded marks.`;
       submitModal.classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
     });
@@ -1661,8 +2707,8 @@
 
     function finishGame() {
       clearTimer();
+      clearActiveSession();
       isPaused = false;
-      saveBestScore(score);
       playTone('finish');
       showScreen(resultsScreen);
 
@@ -1674,21 +2720,26 @@
         ? `Candidate: ${studName} (${studId})`
         : `Candidate: ${studName}`;
       document.getElementById('resultQuizTitle').textContent = currentBankName;
+      document.getElementById('resultBoardLabel').textContent = `Pattern: ${currentBoardLabel} (+${marksCorrect}${marksWrong > 0 ? ` / -${marksWrong}` : ''})`;
       document.getElementById('resultTimestamp').textContent = new Date().toLocaleString();
 
       const total = activeDeck.length;
-      const maxMarks = Math.round(total * marksCorrect * 100) / 100;
+      const gradedTotal = activeDeck.filter(q => q.hasAns).length;
+      const maxMarks = Math.round(gradedTotal * marksCorrect * 100) / 100;
       const attemptedItems = history.filter(h => h.chosenIdx !== null);
+      const gradedAttempted = attemptedItems.filter(h => h.qObj.hasAns);
       const attemptedCount = attemptedItems.length;
-      const correctCount = attemptedItems.filter(h => h.isCorrect).length;
-      const wrongCount = attemptedItems.filter(h => !h.isCorrect).length;
+      const correctCount = gradedAttempted.filter(h => h.isCorrect).length;
+      const wrongCount = gradedAttempted.filter(h => !h.isCorrect).length;
       const unattemptedCount = total - attemptedCount;
       const calculatedMarks = Math.round((correctCount * marksCorrect - wrongCount * marksWrong) * 100) / 100;
-      const accuracy = attemptedCount > 0 ? Math.round((correctCount / attemptedCount) * 100) : 0;
+      const accuracy = gradedAttempted.length > 0 ? Math.round((correctCount / gradedAttempted.length) * 100) : 0;
 
-      if (!currentHasAnswerKey) {
+      if (gradedTotal > 0) saveBestScore(calculatedMarks);
+
+      if (gradedTotal === 0) {
         document.getElementById('finalScoreHeadline').textContent = `${attemptedCount} / ${total} Attempted`;
-        document.getElementById('finalSummaryText').textContent = `Self-Check Practice Mode (no answer key in PDF) • ${unattemptedCount} unattempted.`;
+        document.getElementById('finalSummaryText').textContent = `Self-Check Practice Mode (no answer key loaded) • ${unattemptedCount} unattempted.`;
       } else {
         document.getElementById('finalScoreHeadline').textContent = `${formatScore(calculatedMarks)} / ${formatScore(maxMarks)} Marks`;
         document.getElementById('finalSummaryText').textContent = `Attempted ${attemptedCount} of ${total}: ${correctCount} correct (+${formatScore(correctCount * marksCorrect)}), ${wrongCount} wrong (-${formatScore(wrongCount * marksWrong)}), ${unattemptedCount} unattempted (0).`;
@@ -1700,9 +2751,9 @@
       const copyLabel = document.getElementById('copyScoreLabel');
       copyLabel.textContent = 'Copy Score';
       copyBtn.onclick = () => {
-        const shareText = currentHasAnswerKey
-          ? `Interactive Quiz Interface (${currentBankName})\nMarks: ${formatScore(calculatedMarks)} / ${formatScore(maxMarks)} | Attempted: ${attemptedCount}/${total} | Accuracy: ${accuracy}% | Best Streak: ${bestStreak}`
-          : `Interactive Quiz Interface (${currentBankName})\nCompleted Self-Check Practice: ${attemptedCount}/${total} attempted`;
+        const shareText = gradedTotal > 0
+          ? `${instName} — ${currentBoardLabel}\nCandidate: ${studName}${studId ? ` (${studId})` : ''}\nMarks: ${formatScore(calculatedMarks)} / ${formatScore(maxMarks)} | Attempted: ${attemptedCount}/${total} | Accuracy: ${accuracy}% | Best Streak: ${bestStreak}`
+          : `${instName} — ${currentBoardLabel}\nCandidate: ${studName}\nSelf-Check Practice: ${attemptedCount}/${total} attempted`;
         const done = () => {
           copyLabel.textContent = 'Copied!';
           setTimeout(() => { copyLabel.textContent = 'Copy Score'; }, 2000);
@@ -1727,22 +2778,24 @@
           done();
         }
       };
+
       document.getElementById('statAttempted').textContent = `${attemptedCount} / ${total}`;
       document.getElementById('statAccuracy').textContent = `${accuracy}%`;
       document.getElementById('statCorrect').textContent = `${correctCount} / ${wrongCount}`;
       document.getElementById('statStreak').textContent = `${bestStreak} 🔥`;
 
       let rank = 'Keep Practicing';
-      if (accuracy >= 90 && attemptedCount > 0) rank = 'Grandmaster Tier';
-      else if (accuracy >= 75 && attemptedCount > 0) rank = 'Topper Tier';
-      else if (accuracy >= 55 && attemptedCount > 0) rank = 'Sharp Analyst';
+      if (gradedTotal === 0) rank = 'Practice Complete';
+      else if (accuracy >= 90 && gradedAttempted.length > 0) rank = 'Grandmaster Tier';
+      else if (accuracy >= 75 && gradedAttempted.length > 0) rank = 'Topper Tier';
+      else if (accuracy >= 55 && gradedAttempted.length > 0) rank = 'Sharp Analyst';
       document.getElementById('rankTitle').textContent = rank;
 
-      if (accuracy >= 60 && attemptedCount > 0 && window.confetti) {
+      if (accuracy >= 60 && gradedAttempted.length > 0 && window.confetti) {
         confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
       }
 
-      const missed = history.filter(h => !h.isCorrect).map(h => h.qObj);
+      const missed = history.filter(h => h.qObj.hasAns && !h.isCorrect).map(h => h.qObj);
       const retryMissedBtn = document.getElementById('retryMissedBtn');
       if (missed.length > 0) {
         retryMissedBtn.classList.remove('hidden');
@@ -1775,9 +2828,10 @@
 
     function renderReviewList() {
       const container = document.getElementById('reviewList');
+      const labels = getActiveOptionLabels();
       const filtered = history.filter(h => {
-        if (reviewFilter === 'correct') return h.isCorrect;
-        if (reviewFilter === 'wrong') return !h.isCorrect;
+        if (reviewFilter === 'correct') return h.qObj.hasAns && h.isCorrect;
+        if (reviewFilter === 'wrong') return h.qObj.hasAns && !h.isCorrect;
         return true;
       });
 
@@ -1787,27 +2841,35 @@
       }
 
       container.innerHTML = filtered.map(h => {
-        const statusBadge = h.isCorrect
-          ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/20 text-emerald-300">Correct</span>'
-          : h.skipped
-            ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-violet-500/20 text-violet-300">Skipped</span>'
-            : h.chosenIdx === null
-              ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/20 text-amber-300">Unattempted</span>'
-              : '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-500/20 text-rose-300">Incorrect</span>';
+        const hasKey = h.qObj.hasAns;
+        const statusBadge = !hasKey
+          ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-500/20 text-indigo-300">Self-Check</span>'
+          : h.isCorrect
+            ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/20 text-emerald-300">Correct</span>'
+            : h.skipped
+              ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-violet-500/20 text-violet-300">Skipped</span>'
+              : h.chosenIdx === null
+                ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/20 text-amber-300">Unattempted</span>'
+                : '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-500/20 text-rose-300">Incorrect</span>';
 
         const userChoice = h.chosenIdx !== null
-          ? `<div class="text-xs text-slate-400 mt-1.5">Your answer: <span class="${h.isCorrect ? 'text-emerald-300' : 'text-rose-300'} font-semibold">(${LETTERS[h.chosenIdx]}) ${h.qObj.opts[h.chosenIdx]}</span></div>`
+          ? `<div class="text-xs text-slate-400 mt-1.5">Your answer: <span class="${!hasKey ? 'text-indigo-300' : (h.isCorrect ? 'text-emerald-300' : 'text-rose-300')} font-semibold">(${labels[h.chosenIdx]}) ${escapeHtml(h.qObj.opts[h.chosenIdx])}</span></div>`
           : `<div class="text-xs text-slate-400 mt-1.5">Your answer: <span class="text-amber-300 font-semibold">${h.skipped ? 'Skipped' : h.timedOut ? 'Timed out' : 'Unattempted'}</span></div>`;
+
+        const expNote = h.qObj.exp
+          ? `<div class="text-xs text-slate-300/90 mt-1 italic">Note: ${escapeHtml(h.qObj.exp)}</div>`
+          : '';
 
         return `
           <div class="p-4 rounded-2xl bg-slate-900/55 border border-slate-700/60">
             <div class="flex items-center justify-between gap-2 mb-1.5">
-              <span class="text-xs font-semibold text-indigo-300">Q#${h.qObj.id} • ${h.qObj.section}</span>
+              <span class="text-xs font-semibold text-indigo-300">Q#${h.qObj.id} • ${escapeHtml(h.qObj.section)}</span>
               ${statusBadge}
             </div>
-            <p class="text-sm font-semibold text-white">${h.qObj.q}</p>
+            <p class="text-sm font-semibold text-white">${escapeHtml(h.qObj.q)}</p>
             ${userChoice}
-            ${!h.isCorrect ? `<div class="text-xs text-emerald-300 mt-1">Correct answer: <span class="font-semibold">(${LETTERS[h.qObj.ans]}) ${h.qObj.opts[h.qObj.ans]}</span></div>` : ''}
+            ${hasKey && !h.isCorrect ? `<div class="text-xs text-emerald-300 mt-1">Correct answer: <span class="font-semibold">(${labels[h.qObj.ans]}) ${escapeHtml(h.qObj.opts[h.qObj.ans])}</span></div>` : ''}
+            ${expNote}
           </div>
         `;
       }).join('');
@@ -1816,9 +2878,208 @@
     document.getElementById('playAgainBtn').addEventListener('click', () => startGame());
     document.getElementById('backToLobbyBtn').addEventListener('click', () => showScreen(lobbyScreen));
 
+    // ==================== QUESTION PALETTE & AUTO-SAVE SESSION ====================
+    const SESSION_STORAGE_KEY = 'iq_tool_active_session_v1';
+    const paletteToggleBtn = document.getElementById('paletteToggleBtn');
+    const paletteToggleLabel = document.getElementById('paletteToggleLabel');
+    const questionPalettePanel = document.getElementById('questionPalettePanel');
+    const questionPaletteGrid = document.getElementById('questionPaletteGrid');
+    const paletteStats = document.getElementById('paletteStats');
+    const resumeSessionBanner = document.getElementById('resumeSessionBanner');
+    const resumeSessionMeta = document.getElementById('resumeSessionMeta');
+
+    function renderQuestionPalette() {
+      if (!questionPaletteGrid || activeDeck.length === 0) return;
+      let answeredCount = 0;
+      let skippedCount = 0;
+      let unvisitedCount = 0;
+
+      questionPaletteGrid.innerHTML = activeDeck.map((q, idx) => {
+        const rec = history[idx];
+        const isCurrent = idx === currentIdx;
+        let cls = 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-600';
+        if (rec && rec.attempted) {
+          answeredCount++;
+          if (!rec.qObj.hasAns) {
+            cls = 'bg-indigo-500/30 text-indigo-100 border-indigo-400';
+          } else if (rec.isCorrect) {
+            cls = 'bg-emerald-500/30 text-emerald-100 border-emerald-400';
+          } else {
+            cls = 'bg-rose-500/30 text-rose-100 border-rose-400';
+          }
+        } else if (rec && rec.skipped) {
+          skippedCount++;
+          cls = 'bg-violet-500/30 text-violet-100 border-violet-400';
+        } else {
+          unvisitedCount++;
+        }
+        const ring = isCurrent ? 'ring-2 ring-white scale-105' : '';
+        return `<button type="button" data-pidx="${idx}" class="palette-num-btn h-8 rounded-lg text-xs font-bold border transition ${cls} ${ring}">${idx + 1}</button>`;
+      }).join('');
+
+      paletteStats.innerHTML = `
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span> Answered: ${answeredCount}</span>
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-violet-500"></span> Skipped: ${skippedCount}</span>
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-700 border border-slate-500"></span> Remaining: ${unvisitedCount}</span>
+      `;
+      paletteToggleLabel.textContent = `Palette (${answeredCount}/${activeDeck.length})`;
+
+      questionPaletteGrid.querySelectorAll('.palette-num-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetIdx = parseInt(btn.dataset.pidx, 10);
+          if (targetIdx === currentIdx) return;
+          clearTimer();
+          if (!answered) perQuestionTime[currentIdx] = Math.max(0, timeLeft);
+          currentIdx = targetIdx;
+          saveActiveSession();
+          renderQuestion();
+        });
+      });
+    }
+
+    paletteToggleBtn.addEventListener('click', () => {
+      questionPalettePanel.classList.toggle('hidden');
+      renderQuestionPalette();
+    });
+
+    function saveActiveSession() {
+      if (!activeDeck || activeDeck.length === 0) return;
+      try {
+        const payload = {
+          savedAt: Date.now(),
+          activeDeck,
+          currentIdx,
+          score,
+          streak,
+          bestStreak,
+          carriedTime,
+          timeLeft,
+          lifelines,
+          history,
+          perQuestionTime,
+          marksCorrect,
+          marksWrong,
+          baseSecondsPerQ,
+          currentBoardLabel,
+          currentBankName,
+          currentHasAnswerKey,
+          detectedOptionStyle,
+          instName: institutionInput.value,
+          studName: studentNameInput.value,
+          studId: studentIdInput.value
+        };
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function clearActiveSession() {
+      try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (e) {}
+      if (resumeSessionBanner) resumeSessionBanner.classList.add('hidden');
+    }
+
+    function checkSavedSessionBanner() {
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (!data || !Array.isArray(data.activeDeck) || data.activeDeck.length === 0) return;
+        const attempted = Array.isArray(data.history) ? data.history.filter(h => h && h.attempted).length : 0;
+        resumeSessionMeta.textContent = `${data.currentBankName || 'Quiz'} • ${data.currentBoardLabel || ''} • ${attempted}/${data.activeDeck.length} answered`;
+        resumeSessionBanner.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      } catch (e) {}
+    }
+
+    document.getElementById('resumeSavedBtn').addEventListener('click', () => {
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        activeDeck = d.activeDeck;
+        currentIdx = Math.max(0, Math.min(activeDeck.length - 1, d.currentIdx || 0));
+        score = d.score || 0;
+        streak = d.streak || 0;
+        bestStreak = d.bestStreak || 0;
+        carriedTime = d.carriedTime || 0;
+        timeLeft = typeof d.timeLeft === 'number' ? d.timeLeft : (d.baseSecondsPerQ || 60);
+        lifelines = d.lifelines || { fifty: true, time: true };
+        history = d.history || activeDeck.map(q => ({ qObj: q, chosenIdx: null, isCorrect: false, skipped: false, attempted: false, timedOut: false }));
+        perQuestionTime = d.perQuestionTime || activeDeck.map(() => null);
+        marksCorrect = typeof d.marksCorrect === 'number' ? d.marksCorrect : 1;
+        marksWrong = typeof d.marksWrong === 'number' ? d.marksWrong : 0.25;
+        baseSecondsPerQ = d.baseSecondsPerQ || 60;
+        currentBoardLabel = d.currentBoardLabel || 'Standard';
+        currentBankName = d.currentBankName || 'Saved Test';
+        currentHasAnswerKey = Boolean(d.currentHasAnswerKey);
+        detectedOptionStyle = d.detectedOptionStyle || 'alpha';
+        if (d.instName) institutionInput.value = d.instName;
+        if (d.studName) studentNameInput.value = d.studName;
+        if (d.studId) studentIdInput.value = d.studId;
+
+        isPaused = false;
+        resumeSessionBanner.classList.add('hidden');
+        showScreen(gameScreen);
+        renderQuestion();
+      } catch (e) {
+        clearActiveSession();
+      }
+    });
+
+    document.getElementById('discardSavedBtn').addEventListener('click', clearActiveSession);
+
     loadBestScore();
+    checkSavedSessionBanner();
+    updateMarkingUI();
+    updateAnswerKeyStatusUI();
     renderPresets();
     syncRangeUI();
+    // ==================== PWA OFFLINE INSTALL & SERVICE WORKER ====================
+    const installAppBtn = document.getElementById('installAppBtn');
+    const installGuideModal = document.getElementById('installGuideModal');
+    let deferredInstallPrompt = null;
+
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+    if (!isStandalone) {
+      // Show Install button right away on iOS or mobile/desktop browsers when hosted over HTTPS
+      if (isIos || location.protocol === 'https:' || location.hostname === 'localhost') {
+        installAppBtn.classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (!isStandalone) installAppBtn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      installAppBtn.classList.add('hidden');
+    });
+
+    installAppBtn.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        try { await deferredInstallPrompt.userChoice; } catch (e) {}
+        deferredInstallPrompt = null;
+      } else {
+        installGuideModal.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }
+    });
+
+    const closeInstallGuide = () => installGuideModal.classList.add('hidden');
+    document.getElementById('closeInstallGuideBtn').addEventListener('click', closeInstallGuide);
+    document.getElementById('okInstallGuideBtn').addEventListener('click', closeInstallGuide);
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
     if (window.lucide) lucide.createIcons();
   </script>
 </body>

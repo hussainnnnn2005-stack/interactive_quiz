@@ -1,0 +1,25 @@
+{
+  "name": "Interactive Quiz Interface",
+  "short_name": "Quiz Interface",
+  "description": "All-board PDF-to-Mock-Test tool for ICAI, NEET, JEE, CBSE, ISC, CUET, UPSC, SSC, Banking & more. Works offline.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#020617",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
